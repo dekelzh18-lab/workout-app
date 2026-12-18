@@ -260,7 +260,7 @@ window.WA = window.WA || {};
     $('import-file').addEventListener('change', importBackup);
     $('wake-btn').addEventListener('click', testWake);
     $('cue-btn').addEventListener('click', testCue);
-    $('checks').addEventListener('click', function (e) {
+    $('v-checks').addEventListener('click', function (e) {
       var b = e.target.closest('.yn');
       if (!b) return;
       res.manual[b.dataset.k] = b.dataset.a;

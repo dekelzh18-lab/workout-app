@@ -27,6 +27,8 @@
 
 ## פרסום
 - הקוד בתיקייה `app/`. האנימציה: `rig.js` (שלד ותנוחות), `anatomy.js` (צורות השרירים לכל מבט), `figure.js` (ציור).
+- המסכים (שלב ב'): `router.js` (ניווט לפי hash ושער הכניסה), `screens/*.js` (קובץ לכל מסך, נרשם ב-`WA.screens`), `data.js` (מועדפים, חסומים וקושי מעל `WA.store`), `ui.js` (עזרים משותפים וחלונית הרמות).
+- בדיקה מקומית בלי התחברות: בדפדפן של Claude אין חשבון מחובר, אז מוצגת הכניסה הראשונה. כדי לבדוק מסכים, מסתירים אותה מהקונסול (`v-welcome` ו-`app`), והנתונים לא נשמרים.
 - כתובת: https://dekelzh18-lab.github.io/workout-app/ · repo: github.com/dekelzh18-lab/workout-app (ציבורי).
 - אפליקציית ווב (PWA) שמתארחת ב-GitHub Pages, ונכנסים אליה מהדפדפן באייפון ובמחשב. התיקייה `projects/workout-app/` היא git repo. כל push ל-`main` מפרסם את `app/` דרך `.github/workflows/pages.yml`.
 - **בכל פרסום מעלים את `VERSION` ב-`app/sw.js`** (v2 → v3 …). בלי זה, הדפדפן ימשיך להציג את הגרסה מהמטמון. קובץ JS חדש צריך להיכנס גם לרשימה `SHELL` ב-`sw.js`.

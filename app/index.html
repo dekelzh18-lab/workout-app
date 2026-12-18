@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>אפליקציית אימונים</title>
-<meta name="description" content="אפליקציית אימונים אישית: הדגמות מונפשות וסימון השרירים שעובדים.">
+<title>אימון</title>
+<meta name="description" content="אפליקציית אימונים אישית: בונה אימון לפי השרירים, המיקום והזמן, ומדגימה כל תרגיל באנימציה.">
 <meta name="theme-color" content="#2340d8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
 <link rel="stylesheet" href="css/app.css">
 </head>
-<body>
+<body class="booting">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <linearGradient id="gN" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eadbd0"/><stop offset="1" stop-color="#cdb6a7"/></linearGradient>
@@ -28,70 +28,160 @@
     <linearGradient id="gS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc9b8"/><stop offset="1" stop-color="#ef7d5f"/></linearGradient>
   </defs>
 </svg>
-<header class="top">
-  <div class="top-row">
-    <div>
-      <h1>אימון</h1>
-      <p>שלב א׳: הדגמות ובדיקות</p>
-    </div>
-    <div id="account" class="account" aria-live="polite"></div>
-  </div>
-</header>
 
-<main>
-  <!-- הדגמות: רשימה -->
-  <section id="demos" class="view">
-    <h2 class="sec">3 תרגילים לדוגמה</h2>
-    <p class="lead">בדיקת הסגנון של האנימציות לפני שבונים את כל הספרייה. לחץ על תרגיל כדי לראות אותו בגדול.</p>
-    <ul id="ex-list" class="ex-list"></ul>
+<!-- כניסה ראשונה: מוצגת כשיש ענן ואין חשבון מחובר -->
+<section id="v-welcome" class="welcome" hidden>
+  <div class="w-fig"><svg id="w-svg" role="img" aria-label="דמות עומדת"></svg></div>
+  <h1>אימון</h1>
+  <p class="w-lead">אימונים קצרים בבית או במכון, לפי השרירים שבחרת.</p>
+  <ul class="w-list">
+    <li><span class="w-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M12 7v7M8 10h8M9 21l3-7 3 7"/></svg></span>בונה אימון לפי השרירים, המיקום והזמן שיש לך</li>
+    <li><span class="w-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg></span>מדגים כל תרגיל באנימציה, עם השרירים שעובדים</li>
+    <li><span class="w-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/></svg></span>שומר את ההיסטוריה, באייפון ובמחשב</li>
+  </ul>
+  <button type="button" id="w-signin" class="w-btn">
+    <svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.8 6.1C12.3 13.6 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 7.1-10 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.9-4.7l-7.8-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.4 0-11.7-4.1-13.6-9.8l-7.8 6.1C6.6 42.6 14.6 48 24 48z"/></svg>
+    התחבר עם Google
+  </button>
+  <p class="w-note">הנתונים נשמרים בחשבון שלך ועובדים גם בלי רשת</p>
+</section>
+
+<div id="app" hidden>
+  <!-- בית -->
+  <section id="v-home" class="view" hidden>
+    <header class="hero hero-tall">
+      <p id="h-date" class="hero-sub"></p>
+      <h1 id="h-hello">שלום!</h1>
+    </header>
+    <div class="page lift">
+      <section class="card-w" aria-label="השבוע">
+        <div class="spread"><h2 class="lbl">השבוע</h2><span id="h-range" class="muted sm"></span></div>
+        <p class="big"><span id="h-count">0</span> <span id="h-count-txt" class="big-sub">אימונים</span></p>
+        <div id="h-days" class="days7"></div>
+        <p id="h-muscles" class="sm ink2"></p>
+      </section>
+      <button type="button" id="h-start" class="cta">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l12 8-12 8z"/></svg>התחל אימון
+      </button>
+      <section aria-label="אימונים אחרונים">
+        <div class="spread"><h2 class="h2">אימונים אחרונים</h2><a href="#history" class="link">לכל ההיסטוריה</a></div>
+        <p class="empty">עוד אין אימונים. אחרי האימון הראשון הוא יופיע כאן.</p>
+      </section>
+      <section class="card-g" aria-label="סיכום החודש">
+        <h2 id="h-month" class="h3"></h2>
+        <div class="stats3">
+          <div><b>0</b><span>אימונים</span></div>
+          <div><b>0</b><span>דקות</span></div>
+          <div><b>0 / 0</b><span>בית / מכון</span></div>
+        </div>
+      </section>
+    </div>
   </section>
 
-  <!-- הדגמות: דף תרגיל -->
-  <section id="detail" class="view" hidden>
-    <a class="back" href="#demos">→ כל התרגילים</a>
-    <h2 id="d-name" class="title"></h2>
-    <p id="d-meta" class="meta"></p>
-    <div class="stage" id="stage"><svg id="d-svg" role="img" aria-label="אנימציה של התרגיל"></svg></div>
-    <div class="controls">
-      <button type="button" id="c-play" class="ctl">עצור</button>
-      <div class="seg" role="group" aria-label="מהירות">
-        <button type="button" data-speed="1" aria-pressed="true">רגיל</button>
-        <button type="button" data-speed="0.4" aria-pressed="false">איטי</button>
+  <!-- היסטוריה -->
+  <section id="v-history" class="view" hidden>
+    <header class="hero"><h1>היסטוריה</h1><p class="hero-sub">0 אימונים ב-30 הימים האחרונים</p></header>
+    <div class="page">
+      <p class="empty">כאן יופיעו מפת השרירים של 30 הימים האחרונים, השוואה לחודש הקודם ורשימת האימונים לפי חודש. ההיסטוריה תתמלא אחרי האימון הראשון.</p>
+      <a href="#library" class="btn ghost wide">בינתיים: לספריית התרגילים</a>
+    </div>
+  </section>
+
+  <!-- ספרייה -->
+  <section id="v-library" class="view" hidden>
+    <header class="plain"><h1>ספרייה</h1><p id="l-count" class="muted"></p></header>
+    <div class="page">
+      <label class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input id="l-q" type="search" placeholder="חפש תרגיל או שריר" aria-label="חיפוש תרגיל">
+      </label>
+      <div id="l-chips" class="chiprow" role="group" aria-label="סינון"></div>
+      <p id="l-shown" class="muted sm"></p>
+      <ul id="l-list" class="lib"></ul>
+    </div>
+  </section>
+
+  <!-- דף תרגיל -->
+  <section id="v-exercise" class="view" hidden>
+    <div class="ex-top">
+      <div class="spread">
+        <a href="#library" class="iconbtn" aria-label="חזרה לספרייה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+        <div class="row-gap">
+          <button type="button" id="e-fav" class="star on-blue" aria-pressed="false" aria-label="מועדף"></button>
+          <button type="button" id="e-block" class="blockbtn on-blue" aria-pressed="false" aria-label="חסום את התרגיל"></button>
+        </div>
       </div>
-      <div class="seg" id="c-view" role="group" aria-label="מבט"></div>
+      <div class="stage" id="e-stage"><svg id="e-svg" role="img" aria-label="אנימציה של התרגיל"></svg></div>
+      <div class="ex-ctl">
+        <div id="e-views" class="row-gap" role="group" aria-label="מבט"></div>
+        <div class="row-gap">
+          <button type="button" id="e-slow" class="vbtn" aria-pressed="false">איטי</button>
+          <button type="button" id="e-play" class="vbtn" aria-label="עצור">❚❚</button>
+        </div>
+      </div>
     </div>
-    <div class="legend">
-      <span><i class="sw s1"></i>ראשי</span>
-      <span><i class="sw s2"></i>משני</span>
-      <span><i class="sw s3"></i>מייצב</span>
-      <button type="button" class="q" id="c-help" aria-label="מה זה ראשי, משני ומייצב">?</button>
+    <div class="page">
+      <div><h1 id="e-name" class="title"></h1><p id="e-meta" class="ink2"></p></div>
+      <p id="e-hidden" class="note" hidden></p>
+      <section class="stack">
+        <div class="spread"><h2 class="h2">שרירים</h2><button type="button" class="qbtn" data-levels aria-label="מה זה ראשי, משני ומייצב">?</button></div>
+        <div id="e-muscles" class="stack-s"></div>
+      </section>
+      <section class="stack">
+        <h2 class="h2">איך עושים</h2>
+        <p id="e-instr"></p>
+        <h3 class="h3">דגשים</h3>
+        <ul id="e-cues" class="cues"></ul>
+        <div class="mistake"><b>טעות נפוצה:</b> <span id="e-mistake"></span></div>
+      </section>
+      <section class="stack">
+        <h2 class="h2">גרסאות</h2>
+        <div id="e-variants" class="grid2"></div>
+      </section>
+      <a id="e-yt" class="btn ghost wide yt" href="#" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg>צפה בסרטון אמיתי
+      </a>
     </div>
-    <p id="d-hidden" class="note" hidden></p>
-    <div class="block">
-      <h3>שרירים</h3>
-      <div id="d-muscles"></div>
-    </div>
-    <div class="block">
-      <h3>ביצוע</h3>
-      <p id="d-instr"></p>
-      <ul id="d-cues" class="cues"></ul>
-      <p class="mistake"><b>טעות נפוצה:</b> <span id="d-mistake"></span></p>
-    </div>
-    <div class="block">
-      <h3>גרסאות</h3>
-      <p id="d-variants"></p>
-    </div>
-    <a id="d-yt" class="btn wide" href="#" target="_blank" rel="noopener">▶ צפה בסרטון אמיתי (יוטיוב)</a>
   </section>
 
-  <!-- בדיקות -->
-  <section id="checks" class="view" hidden>
-    <h2 class="sec">בדיקות טכניות</h2>
-    <p class="lead">הבדיקות האלה עונות על הנקודות הפתוחות ב-spec. עשה אותן באייפון וגם במחשב, מהדפדפן. בכל מכשיר לחץ בסוף "העתק תוצאות" והדבק לי.</p>
+  <!-- הגדרות -->
+  <section id="v-settings" class="view" hidden>
+    <header class="hero"><h1>הגדרות</h1></header>
+    <div class="page">
+      <section class="card-w">
+        <h2 class="h3">חשבון</h2>
+        <div class="srow"><span class="grow"><b id="s-name">מחובר עם Google</b><span class="muted sm">החשבון שלך</span></span><button type="button" id="s-out" class="sbtn">התנתק</button></div>
+        <div class="srow"><span class="grow"><b>סנכרון</b><span id="s-sync" class="muted sm">…</span></span></div>
+      </section>
+      <section class="card-w">
+        <h2 class="h3">רמת קושי</h2>
+        <p class="muted sm">עולה או יורדת לפי הדירוג בסוף כל אימון. נשמרת לכל קבוצה בנפרד.</p>
+        <div id="s-levels"></div>
+        <div class="srow"><button type="button" id="s-reset" class="sbtn danger">אפס לרמת התחלה</button></div>
+      </section>
+      <section class="card-w">
+        <h2 class="h3">רמות המעורבות</h2>
+        <div id="s-legend" class="stack-s"></div>
+        <div class="srow"><button type="button" class="linkbtn" data-levels>הסבר מלא עם דוגמה</button></div>
+      </section>
+      <section class="card-w">
+        <h2 class="h3">גיבוי</h2>
+        <div class="srow"><span class="grow"><b>ייצוא לקובץ</b><span id="s-exp-note" class="muted sm">כל האימונים, המועדפים והדירוגים</span></span><button type="button" id="s-export" class="sbtn">ייצא</button></div>
+        <div class="srow"><span class="grow"><b>ייבוא מקובץ</b><span id="s-imp-note" class="muted sm">מחליף את הנתונים הנוכחיים</span></span><label class="sbtn">ייבא<input id="s-import" type="file" accept="application/json,.json" hidden></label></div>
+      </section>
+      <p class="center muted sm"><span id="s-version">גרסה 1.0</span> · עובדת גם בלי רשת · <a href="#checks">כלי בדיקה</a></p>
+    </div>
+  </section>
+
+  <!-- כלי בדיקה (מה שהיה לשונית "בדיקות" בשלב א') -->
+  <section id="v-checks" class="view" hidden>
+    <header class="plain"><a href="#settings" class="back">→ הגדרות</a><h1>כלי בדיקה</h1></header>
+    <div class="page">
+    <p class="lead">בדיקות טכניות של הבסיס: ענן, שמירה בלי רשת ומסך האימון. עשה אותן באייפון וגם במחשב, ובסוף לחץ "העתק תוצאות".</p>
 
     <article class="card">
       <h3>1. חשבון ושמירה בענן</h3>
-      <p class="hint">התחבר עם Google בכותרת למעלה. בכל כניסה נרשם ביקור בענן, עם שם המכשיר. כנס גם מהאייפון וגם מהמחשב, ובדוק ששניהם מופיעים כאן.</p>
+      <p class="hint">בכל כניסה נרשם ביקור בענן, עם שם המכשיר. כנס גם מהאייפון וגם מהמחשב, ובדוק ששניהם מופיעים כאן.</p>
       <div class="row"><b>מחובר</b><span id="st-auth" class="pill wait">…</span></div>
       <div class="row"><b>שמירה בענן</b><span id="st-db" class="pill wait">…</span></div>
       <p id="db-info" class="sub"></p>
@@ -130,28 +220,34 @@
 
     <button type="button" id="copy-btn" class="btn wide">העתק תוצאות</button>
     <textarea id="copy-out" class="copy-out" rows="10" readonly hidden></textarea>
+    </div>
   </section>
-</main>
 
+  <nav class="tabs" aria-label="ניווט">
+    <a href="#home" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>בית</a>
+    <a href="#history" data-tab="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>היסטוריה</a>
+    <a href="#library" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>ספרייה</a>
+    <a href="#settings" data-tab="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>הגדרות</a>
+  </nav>
+</div>
+
+<!-- הסבר הרמות: חלונית מלמטה -->
+<div id="levels" class="overlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="lv-title">
+    <i class="grip" aria-hidden="true"></i>
+    <h2 id="lv-title">מה זה ראשי, משני ומייצב?</h2>
+    <div id="lv-list" class="stack"></div>
+    <p class="muted sm">התיוג הוא הערכה שמבוססת על ידע מקובל באנטומיה ובאימון, לא על מדידות.</p>
+    <button type="button" class="btn wide" id="lv-close">הבנתי</button>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <div id="update" class="update" role="status" hidden>
   <span>יש גרסה חדשה של האפליקציה</span>
   <button type="button" class="btn">רענן</button>
 </div>
 <div id="flash" class="flash" aria-hidden="true"></div>
-
-<nav class="tabs" aria-label="ניווט">
-  <a href="#demos" id="t-demos">הדגמות</a>
-  <a href="#checks" id="t-checks">בדיקות</a>
-</nav>
-
-<div id="help" class="overlay" hidden>
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="help-title">
-    <h3 id="help-title">שלוש רמות מעורבות</h3>
-    <dl id="help-list"></dl>
-    <p class="sub">התיוג הוא הערכה שמבוססת על ידע מקובל באנטומיה ובאימון, לא על מדידות.</p>
-    <button type="button" class="btn wide" id="help-close">הבנתי</button>
-  </div>
-</div>
 
 <script src="js/muscles.js"></script>
 <script src="js/exercises.js"></script>
@@ -160,10 +256,17 @@
 <script src="js/figure.js"></script>
 <script src="js/storage.js"></script>
 <script src="js/account.js"></script>
+<script src="js/data.js"></script>
+<script src="js/ui.js"></script>
 <script src="js/cue.js"></script>
 <script src="js/diagnostics.js"></script>
 <script src="js/pwa.js"></script>
-<script src="js/main.js"></script>
+<script src="js/screens/welcome.js"></script>
+<script src="js/screens/home.js"></script>
+<script src="js/screens/library.js"></script>
+<script src="js/screens/exercise.js"></script>
+<script src="js/screens/settings.js"></script>
+<script src="js/router.js"></script>
 <script type="module" src="js/cloud.js"></script>
 </body>
 </html>

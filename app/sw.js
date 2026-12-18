@@ -1,11 +1,13 @@
 // Service worker: שומר את קבצי האפליקציה במטמון כדי שתעבוד גם בלי אינטרנט.
 // בכל פרסום של גרסה חדשה מעלים את VERSION. האפליקציה תציע להתעדכן.
-var VERSION = 'v5';
+var VERSION = 'v6';
 var CACHE = 'wa-' + VERSION;
 var SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/muscles.js', 'js/exercises.js', 'js/rig.js', 'js/anatomy.js', 'js/figure.js',
-  'js/storage.js', 'js/account.js', 'js/cue.js', 'js/diagnostics.js', 'js/pwa.js', 'js/main.js', 'js/firebase-config.js', 'js/cloud.js',
+  'js/storage.js', 'js/account.js', 'js/data.js', 'js/ui.js', 'js/cue.js', 'js/diagnostics.js', 'js/pwa.js',
+  'js/screens/welcome.js', 'js/screens/home.js', 'js/screens/library.js', 'js/screens/exercise.js', 'js/screens/settings.js',
+  'js/router.js', 'js/firebase-config.js', 'js/cloud.js',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'
 ];
 // פונטים וספריית Firebase (בגרסה קבועה) נשמרים במטמון בפעם הראשונה שהם נטענים.
@@ -14,7 +16,10 @@ var CDN_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'www.gstatic.com']
 
 self.addEventListener('install', function (e) {
   // לא מחליפים מיד את הגרסה הפעילה: מחכים שהמשתמש ילחץ "רענן" בבאנר.
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }));
+  // cache: 'reload' עוקף את המטמון הרגיל של הדפדפן, כדי שגרסה חדשה לא תשמור בטעות קובץ ישן.
+  e.waitUntil(caches.open(CACHE).then(function (c) {
+    return c.addAll(SHELL.map(function (u) { return new Request(u, { cache: 'reload' }); }));
+  }));
 });
 
 self.addEventListener('activate', function (e) {

@@ -1,40 +1,36 @@
-// אזור החשבון בכותרת: "התחבר עם Google", או השם שלך ו"התנתק".
+// החשבון: מצב ההתחברות, התחברות והתנתקות.
+// WA.onUser(cb) נקרא עם המשתמש (או null) כשהמצב ידוע, ושוב בכל התחברות או התנתקות.
+// WA.hasCloud אומר אם יש בכלל ענן (הגדרות Firebase). בלי ענן האפליקציה עובדת בלי חשבון ובלי שמירה.
 window.WA = window.WA || {};
 
 (function () {
-  var box = document.getElementById('account');
-  var userCbs = [];
-  WA.onUser = function (cb) { userCbs.push(cb); };
+  var cbs = [];
+  var state = { known: false, user: null, cloud: null };
 
-  function render(c) {
-    if (!c) {
-      box.innerHTML = '<span class="acc-note">בלי ענן</span>';
-      return;
-    }
-    var u = c.user();
-    if (u) {
-      var name = (u.displayName || 'מחובר').split(' ')[0];
-      box.innerHTML = '<span class="acc-name">' + name.replace(/[<>&]/g, '') + '</span>' +
-        '<button type="button" class="acc-btn" id="acc-out">התנתק</button>';
-      document.getElementById('acc-out').onclick = function () { c.signOut(); };
-    } else {
-      box.innerHTML = '<button type="button" class="acc-btn primary" id="acc-in">התחבר עם Google</button>';
-      document.getElementById('acc-in').onclick = function () {
-        c.signIn().catch(function (e) {
-          var code = e && e.code;
-          if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return;
-          alert('ההתחברות נכשלה: ' + (code || (e && e.message) || ''));
-        });
-      };
-    }
+  WA.onUser = function (cb) { cbs.push(cb); if (state.known) cb(state.user); };
+  WA.user = function () { return state.user; };
+  WA.hasCloud = function () { return !!state.cloud; };
+
+  // חייב להיקרא ישירות מתוך לחיצה, אחרת Safari חוסם את חלון ההתחברות.
+  WA.signIn = function () {
+    if (!state.cloud) return Promise.reject(new Error('אין חיבור לענן'));
+    return state.cloud.signIn().catch(function (e) {
+      var code = e && e.code;
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return null;
+      throw e;
+    });
+  };
+  WA.signOut = function () { return state.cloud ? state.cloud.signOut() : Promise.resolve(); };
+
+  function set(u) {
+    state.known = true;
+    state.user = u;
+    cbs.forEach(function (cb) { cb(u); });
   }
 
-  box.innerHTML = '<span class="acc-note">…</span>';
   WA.cloudReady.then(function (c) {
-    if (!c) { render(null); userCbs.forEach(function (cb) { cb(null); }); return; }
-    c.onUser(function (u) {
-      render(c);
-      userCbs.forEach(function (cb) { cb(u); });
-    });
+    state.cloud = c;
+    if (!c) { set(null); return; }
+    c.onUser(set);
   });
 })();
