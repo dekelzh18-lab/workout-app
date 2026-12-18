@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מוקאפ אפליקציית אימונים</title>
+<meta name="claude:search" content="מוקאפ לחיץ של אפליקציית אימונים לטלפון, בעברית. מציג תשעה מסכים במסגרת של טלפון: בית, הגדרת אימון, תצוגה מקדימה, אימון פעיל עם טיימר או סטים, מנוחה וסיום, עם מפות גוף צבעוניות. לוחצים על הכפתורים כדי לעבור בין המסכים כמו באפליקציה אמיתית. אבטיפוס, wireframe, ממשק כושר.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:#e9ebf0;font-family:Rubik,Arial,sans-serif;color:#14161b;display:flex;gap:40px;justify-content:center;align-items:flex-start;padding:32px 16px}
+aside{width:240px;display:flex;flex-direction:column;gap:4px;position:sticky;top:32px}
+aside h1{font-size:20px;margin:0 0 4px}
+aside p{font-size:14px;color:#596070;margin:0 0 12px;line-height:1.5}
+aside a{display:block;padding:10px 12px;border-radius:10px;color:#14161b;text-decoration:none;font-size:15px}
+aside a:hover{background:#dfe3ec}
+aside a.on{background:#2340d8;color:#fff}
+.phone{width:414px;height:868px;border-radius:52px;background:#14161b;padding:12px;box-shadow:0 20px 60px rgba(20,22,27,.25);flex:none}
+.screen{width:390px;height:844px;border-radius:40px;overflow-y:auto;overflow-x:hidden;background:#fff;scrollbar-width:none;position:relative}
+.screen::-webkit-scrollbar{display:none}
+.scr{display:none}.scr.on{display:block}
+.scr button{cursor:pointer}
+.preset{min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid #e3e5ea;background:#fff;color:#14161b;font:inherit;font-size:15px}
+.preset.recent{border-style:dashed;border-color:#b9bfcc}
+.preset.on{background:#14161b;color:#fff;border:1.5px solid #14161b}
+.catall{min-height:40px;padding:0 10px;border:0;background:none;color:#2340d8;font:inherit;font-size:14px;font-weight:500}
+.mchip{min-height:56px;padding:6px 12px;border-radius:14px;border:1.5px solid #e3e5ea;background:#fff;color:#14161b;font:inherit;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;text-align:right}
+.mchip b{font-size:15px;font-weight:500}
+.mchip small{font-size:13px;color:#596070;display:flex;gap:5px;align-items:center}
+.mchip small i{width:10px;height:10px;border-radius:5px;border:1px solid rgba(0,0,0,.15)}
+.mchip[aria-pressed=true]{border:2px solid #2340d8;background:#eef1fd;padding:5.5px 11.5px}
+.mchip[aria-pressed=true] b{color:#1a2a99;font-weight:700}
+.mchip[aria-pressed=true] b::before{content:"\2713  "}
+.fchip{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid #e3e5ea;background:#fff;color:#14161b;font:inherit;font-size:15px;display:flex;align-items:center;gap:6px}
+.fchip[aria-pressed=true]{background:#14161b;color:#fff;border-color:#14161b}
+.star{width:44px;height:44px;border-radius:12px;border:1.5px solid #e3e5ea;background:#fff;color:#8a93a3;display:flex;align-items:center;justify-content:center;flex:none}
+.star svg{fill:none}
+.star[aria-pressed=true]{color:#c98a00;border-color:#f0c24c;background:#fff8e0}
+.star[aria-pressed=true] svg{fill:currentColor}
+.vbtn{min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid rgba(255,255,255,.5);background:transparent;color:#fff;font:inherit;font-size:14px}
+.vbtn[aria-pressed=true]{background:#fff;color:#2340d8;border-color:#fff;font-weight:700}
+.toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);background:#14161b;color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+.mnav{display:none}
+@media (max-width:720px){
+  body{padding:0;display:block;background:#fff}
+  aside{display:none}
+  .phone{width:auto;height:auto;border-radius:0;padding:0;box-shadow:none;background:none}
+  .screen{width:100%;height:auto;min-height:100vh;border-radius:0;overflow:visible}
+  .scr > div{width:100% !important}
+  .mnav{display:flex;align-items:center;gap:8px;padding:8px 16px;background:#f3f4f6;font-size:15px}
+  .mnav select{font:inherit;font-size:16px;padding:8px;border-radius:10px;border:1px solid #b9bfcc;background:#fff;flex:1}
+}
+</style>
+</head>
+<body>
+<aside>
+  <h1>אבטיפוס: סבב 2</h1>
+  <p>לוחצים על הכפתורים במסך כמו באפליקציה, או קופצים למסך מהרשימה. כל 8 המסכים של האפליקציה נמצאים כאן. הנתונים לדוגמה.</p>
+  <nav id="nav">%%NAV%%</nav>
+</aside>
+<div class="mnav"><label for="jump">מסך:</label><select id="jump"></select></div>
+<div class="phone"><div class="screen" id="screen">
+%%SCREENS%%
+</div></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+  const IMG = %%IMGS%%;
+  document.querySelectorAll('img[data-src]').forEach(i => { i.src = IMG[i.dataset.src]; });
+  const scr = [...document.querySelectorAll('.scr')];
+  const nav = [...document.querySelectorAll('#nav a')];
+  const jump = document.getElementById('jump');
+  const box = document.getElementById('screen');
+  const toast = document.getElementById('toast');
+  scr.forEach((s, i) => { const o = document.createElement('option'); o.value = s.id; o.textContent = (i + 1) + '. ' + s.dataset.title; jump.appendChild(o); });
+  jump.onchange = () => { location.hash = jump.value; };
+  let tm;
+  const say = (t) => { toast.textContent = t; toast.classList.add('on'); clearTimeout(tm); tm = setTimeout(() => toast.classList.remove('on'), 1800); };
+  const show = () => {
+    const id = location.hash.slice(1) || 'Main';
+    const el = document.getElementById(id);
+    if (!el || !el.classList.contains('scr')) return;
+    scr.forEach(s => s.classList.toggle('on', s === el));
+    nav.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + id));
+    jump.value = id; box.scrollTop = 0; window.scrollTo(0, 0);
+  };
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[data-later]');
+    if (a) { e.preventDefault(); say('המסך הזה עוד לא במוקאפ'); return; }
+    const b = e.target.closest('.scr button');
+    if (!b) return;
+    if (b.classList.contains('mchip')) { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); muscles(); return; }
+    if (b.classList.contains('preset')) { const set = b.dataset.set.split(','); document.querySelectorAll('.mchip').forEach(c => c.setAttribute('aria-pressed', set.includes(c.dataset.m) ? 'true' : 'false')); muscles(); return; }
+    if (b.classList.contains('catall')) { const cs = [...document.querySelectorAll('.mchip[data-cat="' + b.dataset.cat + '"]')]; const all = cs.every(c => c.getAttribute('aria-pressed') === 'true'); cs.forEach(c => c.setAttribute('aria-pressed', all ? 'false' : 'true')); muscles(); return; }
+    if (b.classList.contains('star') || b.classList.contains('fchip')) { const on = b.getAttribute('aria-pressed') === 'true'; b.setAttribute('aria-pressed', on ? 'false' : 'true'); if (b.classList.contains('star')) say(on ? 'הוסר מהמועדפים' : 'נוסף למועדפים'); return; }
+    if (b.classList.contains('vbtn')) { b.parentElement.querySelectorAll('.vbtn').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); document.getElementById(b.dataset.target).src = IMG[b.dataset.img]; return; }
+    // כפתורי בחירה בקבוצה: מסמנים את הנלחץ
+    const g = b.closest('[role="group"],[role="radiogroup"]');
+    if (g) {
+      const bs = [...g.querySelectorAll('button')];
+      const on = bs.find(x => x.getAttribute('aria-pressed') === 'true' || x.getAttribute('aria-checked') === 'true');
+      if (on && on !== b) { const st = on.getAttribute('style'); on.setAttribute('style', b.getAttribute('style')); b.setAttribute('style', st);
+        const attr = on.hasAttribute('aria-pressed') ? 'aria-pressed' : 'aria-checked'; on.setAttribute(attr, 'false'); b.setAttribute(attr, 'true'); }
+    } else say('במוקאפ הכפתור הזה עוד לא עושה כלום');
+  });
+  // בחירת שרירים: מעדכן מונים, תווית "משולב" וסימון הבחירה המהירה
+  const NAMES = { upper: 'עליון', lower: 'תחתון', core: 'ליבה' };
+  const muscles = () => {
+    const cs = [...document.querySelectorAll('.mchip')];
+    if (!cs.length) return;
+    const on = cs.filter(c => c.getAttribute('aria-pressed') === 'true').map(c => c.dataset.m);
+    const cats = [];
+    document.querySelectorAll('.mcat').forEach(cat => {
+      const mine = cs.filter(c => c.dataset.cat === cat.dataset.cat);
+      const n = mine.filter(c => c.getAttribute('aria-pressed') === 'true').length;
+      cat.querySelector('.ccount').textContent = n + ' מתוך ' + mine.length;
+      cat.querySelector('.catall').textContent = n === mine.length ? 'נקה' : 'בחר הכל';
+      if (n) cats.push(NAMES[cat.dataset.cat]);
+    });
+    let match = null;
+    document.querySelectorAll('.preset').forEach(p => { const set = p.dataset.set.split(','); const eq = set.length === on.length && set.every(m => on.includes(m)); p.classList.toggle('on', eq); if (eq && !match) match = p.textContent; });
+    const sum = document.querySelector('.msum');
+    sum.textContent = !on.length ? 'לא נבחרו שרירים' : on.length + ' שרירים · ' + (match || (cats.length > 1 ? 'משולב: ' + cats.join(' + ') : cats[0]));
+    const go = document.querySelector('.gobtn'); if (go) go.style.opacity = on.length ? '1' : '.4';
+  };
+  muscles();
+  window.addEventListener('hashchange', show);
+  show();
+}
+</script>
+</body>
+</html>

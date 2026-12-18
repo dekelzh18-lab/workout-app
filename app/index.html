@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>אפליקציית אימונים</title>
+<meta name="description" content="אפליקציית אימונים אישית: הדגמות מונפשות וסימון השרירים שעובדים.">
+<meta name="theme-color" content="#2340d8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="אימון">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gN" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eadbd0"/><stop offset="1" stop-color="#cdb6a7"/></linearGradient>
+    <linearGradient id="gB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dcc6b8"/><stop offset="1" stop-color="#a88e7f"/></linearGradient>
+    <linearGradient id="gP" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6b45"/><stop offset="1" stop-color="#b3200a"/></linearGradient>
+    <linearGradient id="gShoe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7f8fb"/><stop offset="1" stop-color="#b9c1d0"/></linearGradient>
+    <linearGradient id="gS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc9b8"/><stop offset="1" stop-color="#ef7d5f"/></linearGradient>
+  </defs>
+</svg>
+<header class="top">
+  <div class="top-row">
+    <div>
+      <h1>אימון</h1>
+      <p>שלב א׳: הדגמות ובדיקות</p>
+    </div>
+    <div id="account" class="account" aria-live="polite"></div>
+  </div>
+</header>
+
+<main>
+  <!-- הדגמות: רשימה -->
+  <section id="demos" class="view">
+    <h2 class="sec">3 תרגילים לדוגמה</h2>
+    <p class="lead">בדיקת הסגנון של האנימציות לפני שבונים את כל הספרייה. לחץ על תרגיל כדי לראות אותו בגדול.</p>
+    <ul id="ex-list" class="ex-list"></ul>
+  </section>
+
+  <!-- הדגמות: דף תרגיל -->
+  <section id="detail" class="view" hidden>
+    <a class="back" href="#demos">→ כל התרגילים</a>
+    <h2 id="d-name" class="title"></h2>
+    <p id="d-meta" class="meta"></p>
+    <div class="stage" id="stage"><svg id="d-svg" role="img" aria-label="אנימציה של התרגיל"></svg></div>
+    <div class="controls">
+      <button type="button" id="c-play" class="ctl">עצור</button>
+      <div class="seg" role="group" aria-label="מהירות">
+        <button type="button" data-speed="1" aria-pressed="true">רגיל</button>
+        <button type="button" data-speed="0.4" aria-pressed="false">איטי</button>
+      </div>
+      <div class="seg" id="c-view" role="group" aria-label="מבט"></div>
+    </div>
+    <div class="legend">
+      <span><i class="sw s1"></i>ראשי</span>
+      <span><i class="sw s2"></i>משני</span>
+      <span><i class="sw s3"></i>מייצב</span>
+      <button type="button" class="q" id="c-help" aria-label="מה זה ראשי, משני ומייצב">?</button>
+    </div>
+    <p id="d-hidden" class="note" hidden></p>
+    <div class="block">
+      <h3>שרירים</h3>
+      <div id="d-muscles"></div>
+    </div>
+    <div class="block">
+      <h3>ביצוע</h3>
+      <p id="d-instr"></p>
+      <ul id="d-cues" class="cues"></ul>
+      <p class="mistake"><b>טעות נפוצה:</b> <span id="d-mistake"></span></p>
+    </div>
+    <div class="block">
+      <h3>גרסאות</h3>
+      <p id="d-variants"></p>
+    </div>
+    <a id="d-yt" class="btn wide" href="#" target="_blank" rel="noopener">▶ צפה בסרטון אמיתי (יוטיוב)</a>
+  </section>
+
+  <!-- בדיקות -->
+  <section id="checks" class="view" hidden>
+    <h2 class="sec">בדיקות טכניות</h2>
+    <p class="lead">הבדיקות האלה עונות על הנקודות הפתוחות ב-spec. עשה אותן באייפון וגם במחשב, מהדפדפן. בכל מכשיר לחץ בסוף "העתק תוצאות" והדבק לי.</p>
+
+    <article class="card">
+      <h3>1. חשבון ושמירה בענן</h3>
+      <p class="hint">התחבר עם Google בכותרת למעלה. בכל כניסה נרשם ביקור בענן, עם שם המכשיר. כנס גם מהאייפון וגם מהמחשב, ובדוק ששניהם מופיעים כאן.</p>
+      <div class="row"><b>מחובר</b><span id="st-auth" class="pill wait">…</span></div>
+      <div class="row"><b>שמירה בענן</b><span id="st-db" class="pill wait">…</span></div>
+      <p id="db-info" class="sub"></p>
+      <div id="m-staySigned" class="manual"></div>
+    </article>
+
+    <article class="card">
+      <h3>2. שמירה בלי רשת</h3>
+      <p class="hint">הפעל מצב טיסה ולחץ "רשום ביקור". אמור להופיע "ממתין לסנכרון". אחרי שתבטל את מצב הטיסה, ההודעה תתחלף ל"סונכרן ✓".</p>
+      <div class="row"><button type="button" id="visit-btn" class="btn ghost">רשום ביקור</button><span id="st-sync" class="pill">לא נבדק</span></div>
+      <div id="m-offlineSync" class="manual" hidden></div>
+      <div class="row"><button type="button" id="export-btn" class="btn ghost">ייצוא גיבוי</button><span id="st-export" class="pill">לא נבדק</span></div>
+      <p class="sub">גיבוי נוסף לקובץ. באייפון, בתפריט השיתוף בחר "שמירה לקבצים".</p>
+      <div class="row"><label class="btn ghost file-btn">ייבוא גיבוי<input id="import-file" type="file" accept="application/json,.json" hidden></label><span id="st-import" class="pill">לא נבדק</span></div>
+      <p class="sub">טוען את הקובץ לענן. מונה הביקורים יחזור לערך שהיה בגיבוי.</p>
+    </article>
+
+    <article class="card">
+      <h3>3. מסך האימון הפעיל</h3>
+      <p class="hint">באייפון, מתג השקט מכבה צלילים מאפליקציות ווב. בבדיקות עם צפצוף, ודא שהוא כבוי ושהווליום למעלה.</p>
+      <div class="row"><button type="button" id="wake-btn" class="btn ghost">מסך דלוק (90 שניות)</button><span id="st-wake" class="pill">לא נבדק</span></div>
+      <div id="m-wake" class="manual" hidden></div>
+      <div class="row"><button type="button" id="cue-btn" class="btn ghost">התראת מעבר</button><span id="st-cue" class="pill">לא נבדק</span></div>
+      <p class="sub">במקום רטט, שאייפון לא מאפשר: הבהוב של כל המסך וצפצוף.</p>
+      <div id="m-cue" class="manual" hidden></div>
+    </article>
+
+    <article class="card">
+      <h3>4. התקנה ועבודה בלי אינטרנט (לא חובה)</h3>
+      <p class="hint">האפליקציה עובדת מהדפדפן. אם תרצה, אפשר גם להוסיף אותה למסך הבית: ב-Safari, שיתוף ← "הוספה למסך הבית".</p>
+      <div class="row"><b>נפתחה מהאייקון</b><span id="st-install" class="pill wait">…</span></div>
+      <div class="row"><b>נטענת בלי אינטרנט</b><span id="st-sw" class="pill wait">…</span></div>
+      <p class="hint">סגור את הלשונית, הפעל מצב טיסה, ופתח שוב את הכתובת (או את האייקון).</p>
+      <div id="m-offline" class="manual"></div>
+    </article>
+
+    <button type="button" id="copy-btn" class="btn wide">העתק תוצאות</button>
+    <textarea id="copy-out" class="copy-out" rows="10" readonly hidden></textarea>
+  </section>
+</main>
+
+<div id="update" class="update" role="status" hidden>
+  <span>יש גרסה חדשה של האפליקציה</span>
+  <button type="button" class="btn">רענן</button>
+</div>
+<div id="flash" class="flash" aria-hidden="true"></div>
+
+<nav class="tabs" aria-label="ניווט">
+  <a href="#demos" id="t-demos">הדגמות</a>
+  <a href="#checks" id="t-checks">בדיקות</a>
+</nav>
+
+<div id="help" class="overlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <h3 id="help-title">שלוש רמות מעורבות</h3>
+    <dl id="help-list"></dl>
+    <p class="sub">התיוג הוא הערכה שמבוססת על ידע מקובל באנטומיה ובאימון, לא על מדידות.</p>
+    <button type="button" class="btn wide" id="help-close">הבנתי</button>
+  </div>
+</div>
+
+<script src="js/muscles.js"></script>
+<script src="js/exercises.js"></script>
+<script src="js/rig.js"></script>
+<script src="js/anatomy.js"></script>
+<script src="js/figure.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/account.js"></script>
+<script src="js/cue.js"></script>
+<script src="js/diagnostics.js"></script>
+<script src="js/pwa.js"></script>
+<script src="js/main.js"></script>
+<script type="module" src="js/cloud.js"></script>
+</body>
+</html>

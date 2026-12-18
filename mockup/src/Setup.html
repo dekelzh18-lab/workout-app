@@ -1,0 +1,106 @@
+<div dir="rtl" style="width: 390px; min-height: 844px; box-sizing: border-box; background: #ffffff; color: #14161b; font-family: Rubik, Arial, sans-serif; display: flex; flex-direction: column">
+  <header style="display: flex; align-items: center; gap: 8px; padding: 14px 12px 8px">
+    <a href="#Main" aria-label="חזרה" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #14161b">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+    <h1 style="margin: 0; font-size: 24px; font-weight: 800">אימון חדש</h1>
+  </header>
+
+  <main style="flex: 1; display: flex; flex-direction: column; gap: 22px; padding: 6px 16px 16px">
+    <section style="display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0; font-size: 16px; font-weight: 700">איפה?</h2>
+      <div role="group" aria-label="מיקום" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+        <button type="button" aria-pressed="true" style="min-height: 52px; border-radius: 14px; border: 2px solid #2340d8; background: #2340d8; color: #fff; font: inherit; font-size: 17px; font-weight: 500">בית</button>
+        <button type="button" aria-pressed="false" style="min-height: 52px; border-radius: 14px; border: 1.5px solid #e3e5ea; background: #fff; color: #14161b; font: inherit; font-size: 17px">מכון</button>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0; font-size: 16px; font-weight: 700">כמה זמן?</h2>
+      <div role="group" aria-label="אורך" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+        <button type="button" aria-pressed="false" style="min-height: 64px; border-radius: 14px; border: 1.5px solid #e3e5ea; background: #fff; color: #14161b; font: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px"><b style="font-size: 17px; font-weight: 500">קצר</b><span style="font-size: 13px; color: #596070">10–15 דק׳</span></button>
+        <button type="button" aria-pressed="true" style="min-height: 64px; border-radius: 14px; border: 2px solid #2340d8; background: #eef1fd; color: #14161b; font: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px"><b style="font-size: 17px; font-weight: 700; color: #2340d8">בינוני</b><span style="font-size: 13px; color: #3a4252">כ-30 דק׳</span></button>
+        <button type="button" aria-pressed="false" style="min-height: 64px; border-radius: 14px; border: 1.5px solid #e3e5ea; background: #fff; color: #14161b; font: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px"><b style="font-size: 17px; font-weight: 500">מלא</b><span style="font-size: 13px; color: #596070">60–75 דק׳</span></button>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 700">אילו שרירים?</h2>
+        <span class="msum" aria-live="polite" style="font-size: 14px; color: #3a4252"></span>
+      </div>
+      <div style="background: #eef1fd; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px">
+        <b style="font-size: 16px; font-weight: 700; color: #1a2a99">ההצעה: גב ורגליים</b>
+        <span style="font-size: 14px; color: #3a4252">הם לא עבדו 11–14 ימים. כבר סימנתי אותם, ואפשר לשנות.</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 14px; color: #596070">בחירה מהירה</span>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <button type="button" class="preset" data-set="chest,shoulders,upback,biceps,triceps,glutes,quads,hams,calves,abs,obliques,lowback">גוף מלא</button>
+          <button type="button" class="preset" data-set="chest,shoulders,upback,biceps,triceps">פלג גוף עליון</button>
+          <button type="button" class="preset" data-set="glutes,quads,hams,calves">פלג גוף תחתון</button>
+          <button type="button" class="preset" data-set="abs,obliques,lowback">ליבה</button>
+        </div>
+      </div>
+      <div class="mcat" data-cat="upper" style="border: 1.5px solid #e3e5ea; border-radius: 16px; padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+          <h3 style="margin: 0; font-size: 16px; font-weight: 700">פלג גוף עליון <span class="ccount" style="font-weight: 400; font-size: 14px; color: #596070"></span></h3>
+          <button type="button" class="catall" data-cat="upper">בחר הכל</button>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+          <button type="button" class="mchip" data-m="chest" data-cat="upper" aria-pressed="false"><b>חזה</b><small><i style="background: #f6eee7"></i>לפני 2 ימים</small></button>
+          <button type="button" class="mchip" data-m="shoulders" data-cat="upper" aria-pressed="true"><b>כתפיים</b><small><i style="background: #ff9a7d"></i>לפני 6 ימים</small></button>
+          <button type="button" class="mchip" data-m="upback" data-cat="upper" aria-pressed="true"><b>גב עליון</b><small><i style="background: #e5330f"></i>לפני 12 ימים</small></button>
+          <button type="button" class="mchip" data-m="biceps" data-cat="upper" aria-pressed="false"><b>יד קדמית</b><small><i style="background: #f6eee7"></i>לפני 2 ימים</small></button>
+          <button type="button" class="mchip" data-m="triceps" data-cat="upper" aria-pressed="false"><b>יד אחורית</b><small><i style="background: #f6eee7"></i>לפני 2 ימים</small></button>
+        </div>
+      </div>
+      <div class="mcat" data-cat="lower" style="border: 1.5px solid #e3e5ea; border-radius: 16px; padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+          <h3 style="margin: 0; font-size: 16px; font-weight: 700">פלג גוף תחתון <span class="ccount" style="font-weight: 400; font-size: 14px; color: #596070"></span></h3>
+          <button type="button" class="catall" data-cat="lower">בחר הכל</button>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+          <button type="button" class="mchip" data-m="glutes" data-cat="lower" aria-pressed="true"><b>ישבן</b><small><i style="background: #e5330f"></i>לפני 11 ימים</small></button>
+          <button type="button" class="mchip" data-m="quads" data-cat="lower" aria-pressed="true"><b>ארבע ראשי</b><small><i style="background: #e5330f"></i>לפני 11 ימים</small></button>
+          <button type="button" class="mchip" data-m="hams" data-cat="lower" aria-pressed="true"><b>המסטרינג</b><small><i style="background: #e5330f"></i>לפני 14 ימים</small></button>
+          <button type="button" class="mchip" data-m="calves" data-cat="lower" aria-pressed="false"><b>שוקיים</b><small><i style="background: #e5330f"></i>לפני 14 ימים</small></button>
+        </div>
+      </div>
+      <div class="mcat" data-cat="core" style="border: 1.5px solid #e3e5ea; border-radius: 16px; padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+          <h3 style="margin: 0; font-size: 16px; font-weight: 700">ליבה <span class="ccount" style="font-weight: 400; font-size: 14px; color: #596070"></span></h3>
+          <button type="button" class="catall" data-cat="core">בחר הכל</button>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+          <button type="button" class="mchip" data-m="abs" data-cat="core" aria-pressed="false"><b>בטן ישרה</b><small><i style="background: #ff9a7d"></i>לפני 9 ימים</small></button>
+          <button type="button" class="mchip" data-m="obliques" data-cat="core" aria-pressed="false"><b>אלכסוניים</b><small><i style="background: #ff9a7d"></i>לפני 9 ימים</small></button>
+          <button type="button" class="mchip" data-m="lowback" data-cat="core" aria-pressed="true"><b>גב תחתון</b><small><i style="background: #e5330f"></i>לפני 13 ימים</small></button>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 14px; color: #596070">הבחירות האחרונות שלך</span>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <button type="button" class="preset recent" data-set="glutes,hams,lowback,quads,shoulders,upback">גב ורגליים</button>
+          <button type="button" class="preset recent" data-set="chest,biceps,triceps,shoulders">חזה וידיים</button>
+          <button type="button" class="preset recent" data-set="glutes,quads,hams,calves,abs,obliques,lowback">רגליים וליבה</button>
+        </div>
+      </div>
+      <details style="border-radius: 14px; background: #f3f4f6; padding: 0 12px">
+        <summary style="min-height: 48px; display: flex; align-items: center; font-size: 15px; font-weight: 500; cursor: pointer">מפת הגוף: כמה זמן עבר מאז שכל שריר עבד</summary>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); justify-items: center; padding-bottom: 8px">
+          <img src="img/map_stale_front.svg" alt="מפת גוף מלפנים" style="height: 240px; width: auto">
+          <img src="img/map_stale_back.svg" alt="מפת גוף מאחור" style="height: 240px; width: auto">
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding-bottom: 12px">
+          <span style="display: flex; flex-direction: column; gap: 3px; font-size: 13px; color: #3a4252"><i style="height: 10px; border-radius: 3px; background: #f6eee7; border: 1px solid #c9b3a5"></i>0–2 ימים</span>
+          <span style="display: flex; flex-direction: column; gap: 3px; font-size: 13px; color: #3a4252"><i style="height: 10px; border-radius: 3px; background: #ffd2c2"></i>3–5</span>
+          <span style="display: flex; flex-direction: column; gap: 3px; font-size: 13px; color: #3a4252"><i style="height: 10px; border-radius: 3px; background: #ff9a7d"></i>6–9</span>
+          <span style="display: flex; flex-direction: column; gap: 3px; font-size: 13px; color: #3a4252"><i style="height: 10px; border-radius: 3px; background: #e5330f"></i>10 ומעלה</span>
+        </div>
+      </details>
+    </section>
+
+    <a href="#Preview" class="gobtn" style="margin-top: 8px; display: flex; align-items: center; justify-content: center; min-height: 60px; border-radius: 18px; background: #2340d8; color: #ffffff; font-size: 20px; font-weight: 700; text-decoration: none">צור אימון</a>
+  </main>
+</div>

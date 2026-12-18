@@ -1,0 +1,19 @@
+{
+  "name": "אפליקציית אימונים",
+  "short_name": "אימון",
+  "description": "אפליקציית אימונים אישית: אימונים מותאמים, הדגמות מונפשות וסימון השרירים שעובדים.",
+  "lang": "he",
+  "dir": "rtl",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#2340d8",
+  "theme_color": "#2340d8",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

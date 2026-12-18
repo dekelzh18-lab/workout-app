@@ -1,0 +1,371 @@
+// מנוע האנימציה: דמות אנטומית שעוברת בין תנוחות מפתח.
+// השלד מגיע מ-rig.js, צורות השרירים מ-anatomy.js. כאן רק מציירים.
+// ביצועים: אלמנטי ה-SVG נוצרים פעם אחת לכל מבט, ובכל פריים מתעדכן רק ה-d שלהם.
+window.WA = window.WA || {};
+
+(function () {
+  var R = WA.rig, L = R.L;
+  var NS = 'http://www.w3.org/2000/svg';
+  var FAR_SHIFT = [3, 0];   // היד והרגל הרחוקות במבט מהצד, מוזזות מעט כדי לתת עומק
+  // עובי השרירים: מכפיל לרוחב של כל מקטע, כדי שהדמות תיראה מחוטבת ולא רזה.
+  var BULK = {
+    side: { torso: 1.15, neck: 1.25, upper: 1.2, fore: 1.15, hand: 1.1, thigh: 1.4, shin: 1.3, foot: 1.1 },
+    fb: { torso: 1.15, neck: 1.2, upper: 1.08, fore: 1.05, hand: 1.1, thigh: 1.35, shin: 1.3, foot: 1.1 }
+  };
+  var SEG_LEN = { torso: 55, neck: 18, upper: 32, fore: 30, hand: 7, thigh: 45, shin: 45, foot: 14 };
+
+  // הצד הקדמי: בגו ובצוואר סיבוב של 90° עם כיוון השעון, בגפיים נגד כיוון השעון.
+  var SIDE_SEGS = {
+    torso: ['hip', 'shoulder', -1], neck: ['shoulder', 'head', -1],
+    upper: ['shoulder', 'elbow', 1], fore: ['elbow', 'wrist', 1], hand: ['wrist', 'hand', 1],
+    thigh: ['hip', 'knee', 1], shin: ['knee', 'ankle', 1], foot: ['ankle', 'toe', 1]
+  };
+  var LIMB_SEGS = { upper: ['shoulder', 'elbow'], fore: ['elbow', 'wrist'], hand: ['wrist', 'hand'],
+    thigh: ['hip', 'knee'], shin: ['knee', 'ankle'], foot: ['ankle', 'toe'] };
+
+  function frame(A, B, n, w) { w = w || 1; return { a: A, du: [B[0] - A[0], B[1] - A[1]], n: [n[0] * w, n[1] * w] }; }
+  function dirOf(A, B) {
+    var dx = B[0] - A[0], dy = B[1] - A[1], l = Math.hypot(dx, dy);
+    return l < 0.01 ? [0, -1] : [dx / l, dy / l];
+  }
+  function sideFrame(A, B, sign, w) {
+    var d = dirOf(A, B);
+    return frame(A, B, sign > 0 ? [-d[1], d[0]] : [d[1], -d[0]], w);
+  }
+  function withHand(j, rig) {
+    var d = dirOf(j.elbow, j.wrist);
+    // כף יד פתוחה שוכבת על הרצפה, האצבעות מכוונות קדימה (לכיוון הראש).
+    if (rig && rig.hand === 'flat') d = [j.head[0] >= j.hip[0] ? 1 : -1, 0];
+    j.hand = [j.wrist[0] + d[0] * L.hand, j.wrist[1] + d[1] * L.hand];
+    return j;
+  }
+
+  // כל המסגרות (מקטע + צד) של תנוחה במבט מסוים.
+  function frames(ex, p, view) {
+    var rig = ex.rig, j = withHand(R.solve(rig, p), rig), F = {};
+    if (view === 'side') {
+      ['near', 'far'].forEach(function (limb) {
+        var sh = limb === 'far' ? FAR_SHIFT : [0, 0];
+        var J = function (k) { return [j[k][0] + sh[0], j[k][1] + sh[1]]; };
+        Object.keys(SIDE_SEGS).forEach(function (s) {
+          var d = SIDE_SEGS[s];
+          F[s + ':' + limb] = sideFrame(J(d[0]), J(d[1]), d[2], BULK.side[s]);
+        });
+      });
+      F['torso:center'] = F['torso:near']; F['neck:center'] = F['neck:near'];
+    } else {
+      var hy = j.hip[1], sy = j.shoulder[1];
+      F['torso:center'] = frame([0, hy], [0, sy], [1, 0], BULK.fb.torso);
+      F['neck:center'] = frame([0, sy], [0, j.head[1]], [1, 0], BULK.fb.neck);
+      [-1, 1].forEach(function (s) {
+        var P = function (k) { return [s * R.lat(rig, p, k === 'hand' ? 'wrist' : k), j[k][1]]; };
+        var hand = P('wrist'), dw = dirOf(P('elbow'), hand);
+        Object.keys(LIMB_SEGS).forEach(function (seg) {
+          var a = P(LIMB_SEGS[seg][0]);
+          var b = LIMB_SEGS[seg][1] === 'hand' ? [hand[0] + dw[0] * L.hand, hand[1] + dw[1] * L.hand] : P(LIMB_SEGS[seg][1]);
+          var d = dirOf(a, b), n = [-d[1], d[0]];
+          if (n[0] * s < 0 || (Math.abs(n[0]) < 0.15 && n[1] < 0)) n = [-n[0], -n[1]];
+          F[seg + ':' + s] = frame(a, b, n, BULK.fb[seg]);
+        });
+      });
+    }
+    return { F: F, j: j };
+  }
+
+  function map(f, u, v, m) {
+    v *= m || 1;
+    return [f.a[0] + f.du[0] * u + f.n[0] * v, -(f.a[1] + f.du[1] * u + f.n[1] * v)];
+  }
+  // מסלול חלק וסגור דרך הנקודות (Catmull-Rom → Bezier).
+  function smooth(P) {
+    var n = P.length, f = function (x) { return x.toFixed(2); };
+    var d = 'M' + f(P[0][0]) + ' ' + f(P[0][1]);
+    for (var i = 0; i < n; i++) {
+      var p0 = P[(i - 1 + n) % n], p1 = P[i], p2 = P[(i + 1) % n], p3 = P[(i + 2) % n];
+      d += 'C' + f(p1[0] + (p2[0] - p0[0]) / 6) + ' ' + f(p1[1] + (p2[1] - p0[1]) / 6) + ' ' +
+        f(p2[0] - (p3[0] - p1[0]) / 6) + ' ' + f(p2[1] - (p3[1] - p1[1]) / 6) + ' ' + f(p2[0]) + ' ' + f(p2[1]);
+    }
+    return d + 'Z';
+  }
+  // מסלול פתוח (לקווי פרט): קו ישר לשתי נקודות, עקומה ריבועית לשלוש, Catmull-Rom ליותר.
+  function smoothOpen(P) {
+    var f = function (x) { return x.toFixed(2); };
+    var d = 'M' + f(P[0][0]) + ' ' + f(P[0][1]);
+    if (P.length === 2) return d + 'L' + f(P[1][0]) + ' ' + f(P[1][1]);
+    if (P.length === 3) return d + 'Q' + f(2 * P[1][0] - (P[0][0] + P[2][0]) / 2) + ' ' + f(2 * P[1][1] - (P[0][1] + P[2][1]) / 2) + ' ' + f(P[2][0]) + ' ' + f(P[2][1]);
+    for (var i = 0; i < P.length - 1; i++) {
+      var p0 = P[Math.max(i - 1, 0)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(i + 2, P.length - 1)];
+      d += 'C' + f(p1[0] + (p2[0] - p0[0]) / 6) + ' ' + f(p1[1] + (p2[1] - p0[1]) / 6) + ' ' +
+        f(p2[0] - (p3[0] - p1[0]) / 6) + ' ' + f(p2[1] - (p3[1] - p1[1]) / 6) + ' ' + f(p2[0]) + ' ' + f(p2[1]);
+    }
+    return d;
+  }
+  // קווי סיבים: 3 קווים מעוקלים לאורך הציר הארוך של השריר (בקואורדינטות מקומיות).
+  function fiberLines(pts, seg) {
+    var len = SEG_LEN[seg] || 30, cu = 0, cv = 0;
+    var u0 = 9, u1 = -9, v0 = 99, v1 = -99;
+    pts.forEach(function (p) { cu += p[0]; cv += p[1]; u0 = Math.min(u0, p[0]); u1 = Math.max(u1, p[0]); v0 = Math.min(v0, p[1]); v1 = Math.max(v1, p[1]); });
+    cu /= pts.length; cv /= pts.length;
+    var alongU = (u1 - u0) * len >= (v1 - v0);
+    var out = [];
+    [-0.5, 0, 0.5].forEach(function (k) {
+      if (alongU) {
+        var h = (v1 - v0) / 2, du = (u1 - u0) * 0.32;
+        out.push([[cu - du, cv + k * h * 0.45], [cu, cv + k * h * 0.85], [cu + du, cv + k * h * 0.45]]);
+      } else {
+        var hu = (u1 - u0) / 2, dv = (v1 - v0) * 0.32;
+        out.push([[cu + k * hu * 0.45, cv - dv], [cu + k * hu * 0.85, cv], [cu + k * hu * 0.45, cv + dv]]);
+      }
+    });
+    return out;
+  }
+  function fiberPath(lines, f, m) {
+    return lines.map(function (l) {
+      var P = l.map(function (q) { return map(f, q[0], q[1], m); });
+      return 'M' + P[0][0].toFixed(2) + ' ' + P[0][1].toFixed(2) + 'Q' + P[1][0].toFixed(2) + ' ' + P[1][1].toFixed(2) + ' ' + P[2][0].toFixed(2) + ' ' + P[2][1].toFixed(2);
+    }).join('');
+  }
+
+  // רשימת כל הצורות שמציירים במבט, לפי הסדר: { key (מסגרת), pts, kind, region, m (שיקוף), far }.
+  // אחרי כל צללית נכנסת שכבת הצללה (kind: shade) באותה צורה, כדי לתת לאיבר נפח:
+  //   לצללית של איבר: אחרי השריר האחרון שלו, כך שגם השרירים מוצללים.
+  //   לפנים ולנעל: מיד אחריהן, לפני העיניים, השיער והשרוכים.
+  var DETAIL = { ln: 1, feat: 1, hair: 1, skin: 1, sole: 1 };
+  function instances(view, ex) {
+    var out = [], hand = ex.rig.hand || 'fist';
+    WA.anatomy[view].forEach(function (part, pi) {
+      var keys = part.limb === 'both' ? ['-1', '1'] : [part.limb];
+      keys.forEach(function (k) {
+        var arr = [];
+        // קבוצה = חלק גוף שמקבל קו מתאר אחד משותף (בלי תפרים בין המקטעים שלו). הגו והראש הם קבוצה אחת.
+        var grp = part.limb === 'center' || part.join ? 'center' : pi + ':' + k;
+        part.items.forEach(function (it) {
+          if (it.hand && it.hand !== hand) return;
+          var mirrors = it.pair ? [1, -1] : [1];
+          mirrors.forEach(function (m) {
+            arr.push({ key: it.seg + ':' + k, seg: it.seg, pts: it.pts, kind: it.kind, region: it.region, open: it.open, m: m, far: k === 'far', grp: grp });
+          });
+        });
+        var adds = [];
+        arr.forEach(function (it, i) {
+          if (it.kind !== 'base' && it.kind !== 'face' && it.kind !== 'shoe') return;
+          var at = i;
+          if (it.kind === 'base') arr.forEach(function (o, j) { if (o.seg === it.seg && (o.kind === 'base' || o.kind === 'mu')) at = j; });
+          var w = 0;
+          it.pts.forEach(function (p) { w = Math.max(w, Math.abs(p[1])); });
+          adds.push({ at: at, inst: { key: it.key, seg: it.seg, pts: it.pts, kind: 'shade', m: it.m, far: it.far, w: w, grp: it.grp } });
+        });
+        adds.sort(function (a, b) { return b.at - a.at; }).forEach(function (a) { arr.splice(a.at + 1, 0, a.inst); });
+        out = out.concat(arr);
+      });
+    });
+    return out;
+  }
+  // כיוון האור על המסך (מלמעלה-משמאל). שכבת ההצללה מתחילה בצד המואר ונגמרת בצד הכהה.
+  var LIGHT = [-0.55, -0.83];
+  var SHADE_STOPS = [[0, '#fff', 0.3], [0.2, '#fff', 0], [0.55, '#000', 0], [0.86, '#000', 0.3], [1, '#000', 0.16]];
+  var figN = 0;
+
+  // אביזרים קבועים (רצפה, מזרן, ספסל, מכונה) ונקודות לחישוב גבולות הציור.
+  function ln(A, B, cls, w) {
+    return '<line class="' + cls + '" x1="' + A[0].toFixed(2) + '" y1="' + (-A[1]).toFixed(2) +
+      '" x2="' + B[0].toFixed(2) + '" y2="' + (-B[1]).toFixed(2) + '" stroke-width="' + w + '"/>';
+  }
+  function props(ex, view, j, p) {
+    var kind = ex.rig.props, s = '', pts = [];
+    // צל רך על הרצפה מתחת לדמות (רק בציור, לא בחישוב הגבולות).
+    if (j) {
+      var xs = view === 'side' ? [j.toe[0], j.ankle[0], j.hip[0], j.shoulder[0], j.wrist[0]] : [-26, 26];
+      var x0 = Math.min.apply(0, xs), x1 = Math.max.apply(0, xs);
+      s += '<ellipse class="fshadow" cx="' + ((x0 + x1) / 2).toFixed(1) + '" cy="0" rx="' + ((x1 - x0) / 2 + 10).toFixed(1) + '" ry="2.6"/>';
+    }
+    if (kind === 'mat' && view === 'side') {
+      s += '<rect class="mat" x="-14" y="0" width="190" height="3" rx="1.5"/>';
+      pts.push([-14, -3], [176, 0]);
+    }
+    if (kind === 'row' && view === 'side') {
+      s += '<rect class="prop" x="-28" y="-36" width="56" height="8" rx="2"/>' +
+        '<rect class="prop" x="-4" y="-28" width="8" height="28"/>' +
+        '<rect class="prop" x="88" y="-50" width="5" height="40" rx="2"/>' +
+        '<rect class="prop" x="150" y="-130" width="10" height="130" rx="2"/>' +
+        '<circle class="prop" cx="150" cy="-80" r="5"/>';
+      if (j) s += ln(j.wrist, [146, 80], 'cable', 1.2);
+      pts.push([-28, 0], [160, 130]);
+    }
+    if (kind === 'row' && view !== 'side') {
+      s += '<rect class="prop" x="-30" y="-36" width="60" height="8" rx="2"/><rect class="prop" x="-4" y="-28" width="8" height="28"/>';
+      pts.push([-30, 0], [30, 36]);
+    }
+    s += '<line class="floor" x1="-400" y1="' + (kind === 'mat' && view === 'side' ? 3 : 0) + '" x2="400" y2="' + (kind === 'mat' && view === 'side' ? 3 : 0) + '"/>';
+    return { svg: s, pts: pts };
+  }
+  // ידית בקצה הכבל: מצוירת מעל הידיים.
+  function handle(ex, view, j, p) {
+    if (ex.rig.props !== 'row') return '';
+    // במבט מאחור הידית מול הגוף ולכן מוסתרת.
+    if (view !== 'side') return '';
+    return ln([j.wrist[0], j.wrist[1] - 6], [j.wrist[0], j.wrist[1] + 6], 'handle', 3);
+  }
+
+  function levels(ex) {
+    var lv = {};
+    ['primary', 'secondary', 'stabilizer'].forEach(function (k, i) { ex.muscles[k].forEach(function (r) { lv[r] = 'p' + (i + 1); }); });
+    return lv;
+  }
+
+  // גבולות הציור: כל נקודות הצלליות בכמה רגעים לאורך המחזור, ועוד האביזרים.
+  function bounds(ex, view, list) {
+    var xs = [], ys = [0];
+    ex.poses.forEach(function (p, i) {
+      var q = ex.poses[(i + 1) % ex.poses.length];
+      [0, 0.5].forEach(function (t) {
+        var m = R.mix(p, q, t), F = frames(ex, m, view).F;
+        list.forEach(function (it) {
+          if (it.kind !== 'base' && it.kind !== 'face' && it.kind !== 'shoe' && it.kind !== 'sole' && it.kind !== 'hair') return;
+          it.pts.forEach(function (pt) { var P = map(F[it.key], pt[0], pt[1], it.m); xs.push(P[0]); ys.push(-P[1]); });
+        });
+      });
+    });
+    props(ex, view, null).pts.forEach(function (p) { xs.push(p[0]); ys.push(p[1]); });
+    var x0 = Math.min.apply(0, xs) - 8, x1 = Math.max.apply(0, xs) + 8;
+    var y0 = Math.min.apply(0, ys) - 5, y1 = Math.max.apply(0, ys) + 8;
+    return [x0, -y1, x1 - x0, y1 - y0].map(function (v) { return v.toFixed(1); }).join(' ');
+  }
+
+  WA.hiddenIn = function (view, ex) {
+    var vis = WA.visibleIn(view);
+    return ex.muscles.primary.concat(ex.muscles.secondary, ex.muscles.stabilizer).filter(function (r) { return !vis[r]; });
+  };
+
+  // יוצר אנימציה בתוך אלמנט SVG. מחזיר אובייקט שליטה.
+  // opts.lite: בלי קווי סיבים (לתצוגות הממוזערות).
+  WA.figure = function (svg, ex, opts) {
+    opts = opts || {};
+    var state = { view: opts.view || ex.rig.views[0], speed: 1, playing: true, t: 0, last: 0, raf: 0 };
+    var cycle = ex.poses.reduce(function (s, p) { return s + p.hold + p.move; }, 0);
+    var lv = levels(ex);
+    var list = [], propsG, handleG;
+
+    function poseAt(t) {
+      t = t % cycle;
+      for (var i = 0; i < ex.poses.length; i++) {
+        var p = ex.poses[i], q = ex.poses[(i + 1) % ex.poses.length];
+        if (t < p.hold) return p;
+        t -= p.hold;
+        if (t < p.move) return R.mix(p, q, R.ease(t / p.move));
+        t -= p.move;
+      }
+      return ex.poses[0];
+    }
+
+    var uid = 'f' + (++figN);
+    function build(view) {
+      svg.innerHTML = '';
+      var defs = document.createElementNS(NS, 'defs');
+      svg.appendChild(defs);
+      propsG = document.createElementNS(NS, 'g');
+      var body = document.createElementNS(NS, 'g'), far = document.createElementNS(NS, 'g');
+      body.setAttribute('class', 'body'); far.setAttribute('class', 'far');
+      handleG = document.createElementNS(NS, 'g');
+      svg.appendChild(propsG); body.appendChild(far); svg.appendChild(body); svg.appendChild(handleG);
+      list = instances(view, ex).filter(function (it) {
+        return !(opts.lite && (it.kind === 'ln' || it.kind === 'feat' || it.kind === 'eyew'));   // בתצוגה הממוזערת בלי פרטים זעירים
+      });
+      // לכל קבוצה: שכבת קו מתאר (כל הצלליות שלה בעובי, מאחור), ומעליה המילוי בלי קו.
+      // כך רואים רק את קו המתאר החיצוני של הקבוצה, והמפרקים מתחברים בלי תפר.
+      var groups = {};
+      list.forEach(function (it, i) {
+        var G = groups[it.grp];
+        if (!G) {
+          G = groups[it.grp] = document.createElementNS(NS, 'g');
+          var silG = document.createElementNS(NS, 'g');
+          G.appendChild(silG); G.sil = silG;
+          (it.far ? far : body).appendChild(G);
+        }
+        if (it.kind === 'base' || it.kind === 'face') {
+          it.silEl = document.createElementNS(NS, 'path');
+          it.silEl.setAttribute('class', 'sil');
+          G.sil.appendChild(it.silEl);
+        }
+        var el = document.createElementNS(NS, 'path');
+        var cls = it.kind === 'mu' ? 'mu' + (it.region && lv[it.region] ? ' ' + lv[it.region] : '') : it.kind;
+        el.setAttribute('class', cls);
+        if (it.kind === 'shade') {
+          var g = document.createElementNS(NS, 'linearGradient');
+          g.setAttribute('id', uid + 's' + i);
+          g.setAttribute('gradientUnits', 'userSpaceOnUse');
+          SHADE_STOPS.forEach(function (st) {
+            var stop = document.createElementNS(NS, 'stop');
+            stop.setAttribute('offset', st[0]); stop.setAttribute('stop-color', st[1]); stop.setAttribute('stop-opacity', st[2]);
+            g.appendChild(stop);
+          });
+          defs.appendChild(g);
+          el.setAttribute('fill', 'url(#' + uid + 's' + i + ')');
+          it.grad = g;
+        }
+        if (it.region) el.setAttribute('data-region', it.region);   // למפת הגוף
+        var parent = G;
+        parent.appendChild(el);
+        it.el = el;
+        if (it.kind === 'mu' && !opts.lite) {
+          it.fib = document.createElementNS(NS, 'path');
+          it.fib.setAttribute('class', 'fib');
+          parent.appendChild(it.fib);
+          it.lines = fiberLines(it.pts, it.key.split(':')[0]);
+        }
+      });
+      svg.setAttribute('viewBox', bounds(ex, view, list));
+    }
+
+    function draw() {
+      var p = poseAt(state.t), fr = frames(ex, p, state.view), F = fr.F;
+      list.forEach(function (it) {
+        var f = F[it.key];
+        var P = it.pts.map(function (q) { return map(f, q[0], q[1], it.m); });
+        var d = it.open ? smoothOpen(P) : smooth(P);
+        it.el.setAttribute('d', d);
+        if (it.silEl) it.silEl.setAttribute('d', d);
+        if (it.fib) it.fib.setAttribute('d', fiberPath(it.lines, f, it.m));
+        if (it.grad) {
+          var A = map(f, 0.5, it.w, it.m), B = map(f, 0.5, -it.w, it.m);
+          if ((B[0] - A[0]) * LIGHT[0] + (B[1] - A[1]) * LIGHT[1] > 0) { var t = A; A = B; B = t; }
+          it.grad.setAttribute('x1', A[0].toFixed(2)); it.grad.setAttribute('y1', A[1].toFixed(2));
+          it.grad.setAttribute('x2', B[0].toFixed(2)); it.grad.setAttribute('y2', B[1].toFixed(2));
+        }
+      });
+      var pr = props(ex, state.view, fr.j, p);
+      propsG.innerHTML = pr.svg;
+      handleG.innerHTML = handle(ex, state.view, fr.j, p);
+    }
+
+    function setView(v) {
+      state.view = v;
+      build(v);
+      var b = svg.getAttribute('viewBox').split(' ').map(Number);
+      if (opts.onBox && !state.boxed) { state.boxed = true; opts.onBox(b[2] / b[3]); }
+      draw();
+    }
+    function frame(now) {
+      if (state.last) state.t += (now - state.last) / 1000 * state.speed;
+      state.last = now;
+      draw();
+      state.raf = state.playing ? requestAnimationFrame(frame) : 0;
+    }
+    function play() { if (state.raf) return; state.playing = true; state.last = 0; state.raf = requestAnimationFrame(frame); }
+    function pause() { state.playing = false; cancelAnimationFrame(state.raf); state.raf = 0; draw(); }
+
+    setView(state.view);
+    if (opts.autoplay === false) pause(); else play();
+
+    return {
+      play: play, pause: pause,
+      toggle: function () { state.playing ? pause() : play(); return state.playing; },
+      speed: function (s) { state.speed = s; },
+      view: setView,
+      seek: function (t) { state.t = t; draw(); },
+      cycle: cycle,
+      get playing() { return state.playing; },
+      stop: function () { pause(); }
+    };
+  };
+})();
