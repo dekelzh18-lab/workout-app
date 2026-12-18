@@ -1,13 +1,14 @@
 // Service worker: שומר את קבצי האפליקציה במטמון כדי שתעבוד גם בלי אינטרנט.
 // בכל פרסום של גרסה חדשה מעלים את VERSION. האפליקציה תציע להתעדכן.
-var VERSION = 'v8';
+var VERSION = 'v9';
 var CACHE = 'wa-' + VERSION;
 var SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/muscles.js', 'js/exercises.js', 'js/exercises-gear.js', 'js/exercises-gym.js',
   'js/rig.js', 'js/anatomy.js', 'js/anims.js', 'js/figure.js',
-  'js/storage.js', 'js/account.js', 'js/data.js', 'js/ui.js', 'js/cue.js', 'js/diagnostics.js', 'js/pwa.js',
+  'js/storage.js', 'js/account.js', 'js/data.js', 'js/ui.js', 'js/cue.js', 'js/builder.js', 'js/workouts.js', 'js/diagnostics.js', 'js/pwa.js',
   'js/screens/welcome.js', 'js/screens/home.js', 'js/screens/library.js', 'js/screens/exercise.js', 'js/screens/settings.js',
+  'js/screens/setup.js', 'js/screens/preview.js', 'js/screens/active.js', 'js/screens/done.js',
   'js/router.js', 'js/firebase-config.js', 'js/cloud.js',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'
 ];

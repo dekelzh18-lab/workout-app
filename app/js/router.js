@@ -8,7 +8,13 @@
     library: { el: 'v-library', tab: 'library' },
     settings: { el: 'v-settings', tab: 'settings' },
     checks: { el: 'v-checks', tab: 'settings' },
-    exercise: { el: 'v-exercise', tab: 'library' }
+    exercise: { el: 'v-exercise', tab: 'library' },
+    // מסלול האימון: בלי סרגל הלשוניות
+    setup: { el: 'v-setup', tab: 'home', flow: true },
+    preview: { el: 'v-preview', tab: 'home', flow: true },
+    pick: { el: 'v-pick', tab: 'home', flow: true },
+    active: { el: 'v-active', tab: 'home', flow: true },
+    done: { el: 'v-done', tab: 'home', flow: true }
   };
   var current = null, checksReady = false;
 
@@ -26,6 +32,7 @@
       a.setAttribute('aria-current', a.dataset.tab === ROUTES[r.name].tab ? 'page' : 'false');
     });
     current = r.name;
+    document.body.classList.toggle('flow', !!ROUTES[r.name].flow);
     if (r.name === 'checks' && !checksReady) { checksReady = true; WA.initChecks(); }
     if (WA.screens[r.name] && WA.screens[r.name].show) WA.screens[r.name].show(r.arg);
     window.scrollTo(0, 0);

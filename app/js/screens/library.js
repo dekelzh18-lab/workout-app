@@ -13,7 +13,7 @@
   var CHIPS = [{ id: 'fav', name: 'מועדפים', star: true }, { id: 'home', name: 'בית' }, { id: 'gym', name: 'מכון' }, { id: 'gear', name: 'גומיות ומוט' }]
     .concat(MUSCLE_CHIPS, [{ id: 'blocked', name: 'חסומים' }]);
   var on = {};          // צ'יפים פעילים
-  var figs = [], io = null;
+  var stopThumbs = function () {};
 
   $('l-chips').innerHTML = CHIPS.map(function (c) {
     return '<button type="button" class="fchip" data-chip="' + c.id + '" aria-pressed="false">' + (c.star ? ui.icon.star : '') + c.name + '</button>';
@@ -69,12 +69,6 @@
       '</li>';
   }
 
-  function stopThumbs() {
-    if (io) { io.disconnect(); io = null; }
-    figs.forEach(function (f) { f.stop(); });
-    figs = [];
-  }
-
   function render() {
     stopThumbs();
     document.querySelectorAll('#l-chips [data-chip]').forEach(function (b) { b.setAttribute('aria-pressed', !!on[b.dataset.chip]); });
@@ -86,26 +80,8 @@
     $('l-list').innerHTML = list.length ? list.map(row).join('') : '<li class="empty">לא נמצאו תרגילים. נסה לשנות את החיפוש או את הסינון.</li>';
 
     // הדמות נבנית רק כשהשורה מגיעה למסך, כדי ש-100 תרגילים לא יאטו את פתיחת הספרייה.
-    function make(svg) {
-      var ex = WA.byId(svg.dataset.thumb);
-      var f = WA.figure(svg, ex, { autoplay: false, lite: true });
-      if (!ex.poses) svg.classList.add('still');
-      svg._fig = f;
-      figs.push(f);
-      return f;
-    }
-    io = 'IntersectionObserver' in window ? new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        var svg = en.target, f = svg._fig;
-        if (en.isIntersecting && !f) f = make(svg);
-        if (!f || ui.reduced || !WA.byId(svg.dataset.thumb).poses) return;
-        if (en.isIntersecting) f.play(); else f.pause();
-      });
-    }) : null;
-    document.querySelectorAll('#l-list [data-thumb]').forEach(function (svg) {
-      if (io) io.observe(svg); else { var f = make(svg); if (!ui.reduced) f.play(); }
-    });
+    stopThumbs = ui.thumbs($('l-list'));
   }
 
-  WA.screens.library = { show: render, hide: stopThumbs };
+  WA.screens.library = { show: render, hide: function () { stopThumbs(); } };
 })();

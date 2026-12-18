@@ -222,6 +222,28 @@ WA.exercises = (WA.exercises || []).concat([
     }
   },
   {
+    id: 'straight_leg_bridge',
+    name: 'גשר ישבן ברגליים ישרות',
+    yt: 'straight leg hip bridge on chair hamstring',
+    location: ['home'],
+    equipment: 'כיסא או ספה',
+    difficulty: 2,
+    instructions: 'שוכבים על הגב, העקבים על מושב של כיסא או ספה והרגליים כמעט ישרות. לוחצים עם העקבים למטה ומרימים את האגן עד שהגוף בקו ישר מהכתפיים עד העקבים. יורדים לאט עד שהאגן כמעט נוגע ברצפה.',
+    cues: [
+      'לוחצים עם העקבים, לא עם הגב התחתון',
+      'הברכיים כמעט ישרות, רק מעט כפופות',
+      'מחזיקים שנייה למעלה ומכווצים את הישבן'
+    ],
+    mistake: 'הגב התחתון מתקשת למעלה במקום שהאגן יעלה בכוח הרגליים.',
+    easier: 'גשר ישבן',
+    harder: 'דדליפט רומני ברגל אחת',
+    muscles: {
+      primary: ['hamstrings', 'glutes'],
+      secondary: ['lower_back'],
+      stabilizer: ['abs', 'calves']
+    }
+  },
+  {
     id: 'single_leg_rdl',
     name: 'דדליפט רומני ברגל אחת',
     yt: 'single leg romanian deadlift bodyweight form',

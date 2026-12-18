@@ -145,6 +145,14 @@ window.WA = window.WA || {};
       { foot: -30, shin: -85, thigh: 22.5, torso: 202.5, head: 185, upper: 0, fore: 0, far: { thigh: 22.5, shin: 22.5, foot: 40 }, hold: 0.8, move: 1.6 }
     ]
   };
+  A.straight_leg_bridge = {
+    rig: { anchor: 'ankle', at: [0, 53], arms: 'fk', views: ['side'], hand: 'fist', mat: [-175, -10],
+      props: ['mat'].concat(chair(-14, 1)) },
+    poses: [
+      { foot: 75, shin: 21, thigh: 26, torso: 180, head: 180, upper: -4, fore: -2, hold: 0.3, move: 1.2 },
+      { foot: 75, shin: 10, thigh: 18, torso: 195, head: 182, upper: 10, fore: 6, hold: 0.8, move: 1.6 }
+    ]
+  };
   A.single_leg_rdl = {
     rig: { anchor: 'ankle', at: [0, 8], arms: 'fk', views: ['side'], props: 'floor', hand: 'fist' },
     poses: [

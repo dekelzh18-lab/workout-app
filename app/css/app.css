@@ -139,6 +139,87 @@ svg{flex:none}
 .btn:disabled,.btn.disabled{opacity:.45;pointer-events:none}
 .back{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;color:var(--muted)}
 
+/* מסלול האימון (ב3): בלי סרגל לשוניות */
+body.flow .tabs{display:none}
+body.flow #app{padding-bottom:0}
+.topbar{display:flex;align-items:center;gap:6px;padding:calc(12px + env(safe-area-inset-top)) 8px 4px;max-width:720px;margin:0 auto}
+.topbar h1{font-size:24px;font-weight:800}
+.iconbtn.dark{color:var(--ink);background:none;border:0;cursor:pointer;flex:none}
+.seg{display:grid;gap:8px}
+.seg2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.seg button{min-height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:17px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;padding:6px}
+.seg button b{font-weight:500}
+.seg button span{font-size:13px;color:var(--muted)}
+.seg button[aria-pressed=true]{border:2px solid var(--blue);background:light-dark(#eef1fd,#1b2350);font-weight:700}
+.seg button[aria-pressed=true] b{font-weight:700;color:light-dark(var(--blue),#c9d2ff)}
+#su-loc button[aria-pressed=true]{background:var(--blue);color:#fff}
+.gear{gap:0;padding:4px 14px}
+.swrow{display:flex;align-items:center;gap:12px;min-height:56px;cursor:pointer}
+.swrow + .swrow{border-top:1px solid var(--line)}
+.swrow b{font-weight:500}
+.sw{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:32px;border-radius:16px;background:var(--line);position:relative;cursor:pointer;margin:0;transition:background .15s}
+.sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0 / .3);transition:inset-inline-start .15s}
+.sw:checked{background:var(--blue)}
+.sw:checked::after{inset-inline-start:23px}
+.sugg{background:light-dark(#eef1fd,#1b2350);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center}
+.sugg b{color:light-dark(#1a2a99,#c9d2ff);font-size:16px}
+.wrap-row{display:flex;flex-wrap:wrap;gap:8px}
+.mcat{border:1.5px solid var(--line);border-radius:16px;padding:8px 12px 12px;display:flex;flex-direction:column;gap:6px}
+.mchip{min-height:56px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:6px 10px;cursor:pointer;text-align:start}
+.mchip b{font-size:16px;font-weight:500}
+.mchip small{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.mchip i{width:9px;height:9px;border-radius:50%;flex:none}
+.mchip i.h1{background:light-dark(#f1e6dd,#3a302b)}
+.mchip i.h2{background:var(--m2)}
+.mchip i.h3{background:var(--m1)}
+.mchip[aria-pressed=true]{border:2px solid var(--blue);background:light-dark(#eef1fd,#1b2350)}
+.mchip[aria-pressed=true] b{font-weight:700}
+.dock{position:sticky;bottom:0;margin:0 -16px -24px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 22%);z-index:2}
+.dock .cta{width:100%}
+.dock .cta:disabled{opacity:.45}
+.dock2{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:stretch}
+.dock2 .btn{min-height:64px;border-radius:18px}
+.pv-block{margin-top:6px}
+.pv-act{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.pv-act .sbtn{min-height:36px;font-size:14px}
+.pv-act .star,.pv-act .blockbtn{width:36px;height:36px;border-radius:10px}
+.lib li .lib-a{min-width:0}
+.sm-btn{min-height:40px;padding:0 14px;flex:none}
+.resume{flex-direction:row;align-items:center;flex-wrap:wrap;border:2px solid var(--blue)}
+.ok{color:var(--ok);font-weight:500}
+
+/* אימון פעיל */
+.a-top{background:var(--blue);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 10px;display:flex;flex-direction:column;gap:8px}
+.a-top > *{width:100%;max-width:688px;margin-inline:auto}
+.a-top b{font-weight:500}
+.a-top span{opacity:.85;font-size:15px}
+.a-prog{height:6px;border-radius:3px;background:rgb(255 255 255 / .28);overflow:hidden}
+.a-prog i{display:block;height:100%;width:0;background:#fff;border-radius:3px;transition:width .4s}
+.a-stage{background:var(--blue);height:min(34vh,300px);position:relative;display:flex;justify-content:center}
+.a-stage svg{height:100%;width:100%;max-width:520px;display:block}
+.a-page{gap:12px;padding-top:12px}
+.a-head{align-items:flex-end}
+.a-state{font-size:15px;font-weight:700;color:var(--muted)}
+.a-state.work,.a-state.set{color:var(--ok)}
+.a-state.rest,.a-state.ready{color:var(--blue)}
+@media (prefers-color-scheme:dark){.a-state.rest,.a-state.ready{color:#9fb0ff}}
+.a-state.paused{color:var(--bad)}
+.a-clock{font-size:72px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;flex:none}
+.a-reps{font-size:28px;font-weight:800;flex:none}
+.a-kg{flex-direction:row;align-items:center;gap:12px}
+.a-kg input{width:96px;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:22px;font-weight:700;text-align:center}
+.a-next{background:var(--card);border-radius:14px;padding:10px 14px;display:flex;gap:8px;align-items:baseline}
+.a-next b{font-weight:500}
+.a-adj{justify-content:center}
+.a-ctl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:4px}
+.a-ctl button{min-height:64px;border-radius:16px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer}
+.a-ctl svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.a-ctl .dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.a-ctl .dark svg{stroke:none}
+.a-ctl .end{color:var(--bad)}
+.a-ctl button:disabled{opacity:.4}
+
 /* כניסה ראשונה */
 .welcome{min-height:100vh;min-height:100dvh;background:var(--blue);color:#fff;display:flex;flex-direction:column;padding:calc(28px + env(safe-area-inset-top)) 24px calc(30px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto}
 .w-fig{flex:1;display:flex;align-items:center;justify-content:center;min-height:220px}

@@ -60,6 +60,10 @@
         <div id="h-days" class="days7"></div>
         <p id="h-muscles" class="sm ink2"></p>
       </section>
+      <section id="h-resume" class="card-w resume" hidden>
+        <div class="grow"><b>יש אימון באמצע</b><span id="h-resume-t" class="muted sm"></span></div>
+        <div class="row-gap"><button type="button" id="h-resume-x" class="sbtn">בטל</button><a href="#active" class="btn">המשך אימון</a></div>
+      </section>
       <button type="button" id="h-start" class="cta">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l12 8-12 8z"/></svg>התחל אימון
       </button>
@@ -75,6 +79,128 @@
           <div><b>0 / 0</b><span>בית / מכון</span></div>
         </div>
       </section>
+    </div>
+  </section>
+
+  <!-- הגדרת אימון -->
+  <section id="v-setup" class="view" hidden>
+    <header class="topbar"><a href="#home" class="iconbtn dark" aria-label="חזרה לבית"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a><h1>אימון חדש</h1></header>
+    <div class="page">
+      <section class="stack">
+        <h2 class="h3">איפה?</h2>
+        <div id="su-loc" class="seg seg2" role="group" aria-label="מיקום">
+          <button type="button" data-loc="home" aria-pressed="true">בית</button>
+          <button type="button" data-loc="gym" aria-pressed="false">מכון</button>
+        </div>
+      </section>
+      <section id="su-gear" class="stack">
+        <h2 class="h3">ציוד שיש לי בבית</h2>
+        <div class="card-g gear">
+          <label class="swrow"><span class="grow"><b>גומיות התנגדות</b><span class="muted sm">עם עוגן לדלת</span></span><input id="su-band" type="checkbox" class="sw"></label>
+          <label class="swrow"><span class="grow"><b>מוט מתח</b><span class="muted sm">על משקוף הדלת</span></span><input id="su-bar" type="checkbox" class="sw"></label>
+        </div>
+      </section>
+      <section class="stack">
+        <h2 class="h3">כמה זמן?</h2>
+        <div id="su-len" class="seg seg3" role="group" aria-label="אורך">
+          <button type="button" data-len="short" aria-pressed="false"><b>קצר</b><span>10–15 דק׳</span></button>
+          <button type="button" data-len="medium" aria-pressed="true"><b>בינוני</b><span>כ-30 דק׳</span></button>
+          <button type="button" data-len="full" aria-pressed="false"><b>מלא</b><span>60–75 דק׳</span></button>
+        </div>
+      </section>
+      <section class="stack">
+        <div class="spread"><h2 class="h3">אילו שרירים?</h2><span id="su-sum" class="ink2 sm" aria-live="polite"></span></div>
+        <div id="su-sugg" class="sugg" hidden>
+          <div class="grow"><b id="su-sugg-t"></b><span id="su-sugg-w" class="sm ink2"></span></div>
+          <button type="button" id="su-sugg-use" class="linkbtn">החזר להצעה</button>
+        </div>
+        <span class="muted sm">בחירה מהירה</span>
+        <div id="su-quick" class="wrap-row"></div>
+        <div id="su-cats" class="stack"></div>
+      </section>
+      <div class="dock"><button type="button" id="su-go" class="cta">צור אימון</button></div>
+    </div>
+  </section>
+
+  <!-- תצוגה מקדימה -->
+  <section id="v-preview" class="view" hidden>
+    <header class="topbar"><a href="#setup" class="iconbtn dark" aria-label="חזרה להגדרה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a><div><h1>האימון שלך</h1><p id="pv-sub" class="muted sm"></p></div></header>
+    <div class="page">
+      <section class="card-w">
+        <div class="spread"><p class="big"><span id="pv-min"></span> <span class="big-sub">דקות</span></p><span id="pv-shape" class="ink2 sm"></span></div>
+        <p id="pv-rule" class="sm ink2"></p>
+        <div><span class="muted sm">שרירים שהאימון מכסה</span><div id="pv-cover" class="tags"></div></div>
+      </section>
+      <div id="pv-list" class="stack"></div>
+      <button type="button" id="pv-add" class="btn ghost wide">+ הוסף תרגיל מהספרייה</button>
+      <div class="dock dock2"><button type="button" id="pv-again" class="btn ghost">צור מחדש</button><button type="button" id="pv-start" class="cta">התחל</button></div>
+    </div>
+  </section>
+
+  <!-- בחירה מהספרייה (החלפה או הוספה) -->
+  <section id="v-pick" class="view" hidden>
+    <header class="topbar"><button type="button" id="pk-back" class="iconbtn dark" aria-label="חזרה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><div><h1 id="pk-title">החלפת תרגיל</h1><p id="pk-sub" class="muted sm"></p></div></header>
+    <div class="page">
+      <label class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input id="pk-q" type="search" placeholder="חפש תרגיל או שריר" aria-label="חיפוש תרגיל">
+      </label>
+      <section id="pk-top-sec" class="stack"><h2 id="pk-top-h" class="h3"></h2><ul id="pk-top" class="lib"></ul></section>
+      <section class="stack"><h2 id="pk-rest-h" class="h3"></h2><p id="pk-note" class="muted sm"></p><ul id="pk-rest" class="lib"></ul></section>
+    </div>
+  </section>
+
+  <!-- אימון פעיל -->
+  <section id="v-active" class="view" hidden>
+    <header class="a-top">
+      <div class="spread"><b id="a-round"></b><span id="a-exn"></span></div>
+      <div id="a-prog" class="a-prog" role="progressbar" aria-label="התקדמות באימון" aria-valuemin="0"><i id="a-bar"></i></div>
+    </header>
+    <div class="a-stage"><svg id="a-svg" role="img" aria-label="אנימציה של התרגיל"></svg><span id="a-soon" class="soon" hidden>אנימציה בקרוב</span></div>
+    <div class="page a-page">
+      <div class="spread a-head">
+        <div class="grow"><span id="a-state" class="a-state"></span><h1 id="a-name" class="title"></h1></div>
+        <p id="a-clock" class="a-clock" role="timer" aria-live="off"></p>
+        <p id="a-reps" class="a-reps" hidden></p>
+      </div>
+      <p id="a-cue" class="ink2"></p>
+      <label id="a-kgrow" class="card-g a-kg" hidden><span class="grow"><b>משקל (ק״ג)</b><span id="a-kglast" class="muted sm"></span></span><input id="a-kg" type="text" inputmode="decimal" autocomplete="off" aria-label="משקל בקילוגרם"></label>
+      <div id="a-next" class="a-next"><span class="muted sm">הבא בתור</span><b id="a-next-n"></b></div>
+      <div id="a-adj" class="row-gap a-adj" hidden><button type="button" class="sbtn" data-adj="-15" aria-label="פחות 15 שניות"><bdi dir="ltr">−15</bdi>&nbsp;שנ׳</button><button type="button" class="sbtn" data-adj="15" aria-label="עוד 15 שניות"><bdi dir="ltr">+15</bdi>&nbsp;שנ׳</button></div>
+      <button type="button" id="a-main" class="cta"></button>
+      <div class="a-ctl">
+        <button type="button" id="a-pause" class="dark"></button>
+        <button type="button" id="a-skip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 5L8 12l9 7zM6 5v14"/></svg>דלג</button>
+        <button type="button" id="a-swap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>החלף</button>
+        <button type="button" id="a-end" class="end"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>סיים</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- סיום -->
+  <section id="v-done" class="view" hidden>
+    <header class="hero"><h1>כל הכבוד!</h1><p id="d-sub" class="hero-sub"></p></header>
+    <div class="page">
+      <section class="card-w">
+        <div class="stats3">
+          <div><b id="d-min"></b><span>דקות</span></div>
+          <div><b id="d-ex"></b><span>תרגילים</span></div>
+          <div><b id="d-units"></b><span id="d-units-l"></span></div>
+        </div>
+        <p id="d-saved" class="ok sm"></p>
+      </section>
+      <section class="stack">
+        <h2 class="h3">איך היה?</h2>
+        <div id="d-rate" class="seg seg3" role="group" aria-label="דירוג">
+          <button type="button" data-rate="easy" aria-pressed="false">קל</button>
+          <button type="button" data-rate="ok" aria-pressed="false">בסדר</button>
+          <button type="button" data-rate="hard" aria-pressed="false">קשה</button>
+        </div>
+        <p id="d-rate-note" class="muted sm"></p>
+      </section>
+      <section class="stack"><h2 class="h3">מה עבד</h2><div id="d-worked" class="tags"></div></section>
+      <section class="stack"><h2 class="h3">פירוט</h2><div id="d-list"></div></section>
+      <div class="dock"><button type="button" id="d-save" class="cta">שמור וחזור לבית</button></div>
     </div>
   </section>
 
@@ -262,6 +388,8 @@
 <script src="js/data.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/cue.js"></script>
+<script src="js/builder.js"></script>
+<script src="js/workouts.js"></script>
 <script src="js/diagnostics.js"></script>
 <script src="js/pwa.js"></script>
 <script src="js/screens/welcome.js"></script>
@@ -269,6 +397,10 @@
 <script src="js/screens/library.js"></script>
 <script src="js/screens/exercise.js"></script>
 <script src="js/screens/settings.js"></script>
+<script src="js/screens/setup.js"></script>
+<script src="js/screens/preview.js"></script>
+<script src="js/screens/active.js"></script>
+<script src="js/screens/done.js"></script>
 <script src="js/router.js"></script>
 <script type="module" src="js/cloud.js"></script>
 </body>

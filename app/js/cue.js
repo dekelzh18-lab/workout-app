@@ -31,7 +31,15 @@ window.WA = window.WA || {};
     return true;
   }
 
+  function unlock() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    audio = audio || new AC();
+    audio.resume();
+  }
+
   WA.cue = {
+    unlock: unlock,
     beep: beep,
     flash: flash,
     transition: function () { return { beep: beep(2), flash: flash() }; }

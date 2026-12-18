@@ -9,7 +9,8 @@ window.WA = window.WA || {};
     { id: 'lower', name: 'פלג גוף תחתון' },
     { id: 'core', name: 'ליבה' }
   ];
-  function emptyPrefs() { return { fav: [], blocked: [], recent: [] }; }
+  // recent: 3 בחירות השרירים האחרונות. gear: ציוד בבית. setup: המיקום והאורך האחרונים.
+  function emptyPrefs() { return { fav: [], blocked: [], recent: [], gear: { band: false, bar: false }, setup: {} }; }
   function startLevels() { return { upper: START, lower: START, core: START }; }
 
   var prefs = emptyPrefs(), levels = startLevels();
@@ -19,7 +20,7 @@ window.WA = window.WA || {};
   function save(key, val) { WA.store.set(key, val).catch(function () {}); }
   function clean(p) {
     p = p || {};
-    return { fav: p.fav || [], blocked: p.blocked || [], recent: p.recent || [] };
+    return { fav: p.fav || [], blocked: p.blocked || [], recent: p.recent || [], gear: p.gear || { band: false, bar: false }, setup: p.setup || {} };
   }
 
   function stopWatch() { unwatch.forEach(function (u) { try { u(); } catch (e) {} }); unwatch = []; }
@@ -54,6 +55,27 @@ window.WA = window.WA || {};
     toggleFav: function (id) { return toggle('fav', 'blocked', id); },
     toggleBlocked: function (id) { return toggle('blocked', 'fav', id); },
     level: function (g) { return levels[g]; },
+    levels: function () { return Object.assign({}, levels); },
+    // דירוג אחרי אימון: קל מעלה דרגה, קשה מוריד, לקבוצות שעבדו (בטווח 1–5).
+    adjustLevels: function (cats, delta) {
+      if (!delta) return;
+      cats.forEach(function (c) { levels[c] = Math.max(1, Math.min(MAX, (levels[c] || START) + delta)); });
+      save('levels', levels);
+      notify();
+    },
+    fav: function () { return prefs.fav.slice(); },
+    blocked: function () { return prefs.blocked.slice(); },
+    gear: function () { return Object.assign({}, prefs.gear); },
+    recent: function () { return prefs.recent.slice(); },
+    setup: function () { return Object.assign({}, prefs.setup); },
+    // שומר את הבחירות של הגדרת האימון: ציוד, מיקום ואורך, ו-3 בחירות השרירים האחרונות.
+    saveSetup: function (s) {
+      prefs.gear = s.gear;
+      prefs.setup = { loc: s.loc, len: s.len };
+      var key = s.targets.slice().sort().join(',');
+      prefs.recent = [s.targets.slice()].concat(prefs.recent.filter(function (r) { return r.slice().sort().join(',') !== key; })).slice(0, 3);
+      save('prefs', prefs);
+    },
     resetLevels: function () { levels = startLevels(); save('levels', levels); notify(); }
   };
 })();

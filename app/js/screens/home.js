@@ -1,12 +1,19 @@
 // בית: ביצוע שבועי, "התחל אימון", אימונים אחרונים וסיכום החודש.
-// בשלב ב1 אין עדיין אימונים שמורים, ולכן המסך מציג את המבנה עם אפסים. האימונים יגיעו בשלבים ב3–ב4.
+// הנתונים האמיתיים (שבוע, אחרונים, חודש) מגיעים בשלב ב4. מ-ב3: "התחל אימון" והמשך אימון שבאמצע.
 (function () {
   var ui = WA.ui;
   var DAYS = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
   var MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
 
   ui.$('h-start').addEventListener('click', function () {
-    ui.toast('בניית אימון מגיעה בשלב הבא. בינתיים אפשר לעיין בספרייה.');
+    if (WA.session.get() && !confirm('יש אימון באמצע. להתחיל אימון חדש במקומו?')) return;
+    WA.session.clear();
+    location.hash = '#setup';
+  });
+  ui.$('h-resume-x').addEventListener('click', function () {
+    if (!confirm('לבטל את האימון שבאמצע? הוא לא יישמר.')) return;
+    WA.session.clear();
+    show();
   });
 
   function show() {
@@ -29,6 +36,14 @@
     ui.$('h-count-txt').textContent = 'אימונים · 0 דקות';
     ui.$('h-muscles').textContent = 'עוד לא התאמנת השבוע.';
     ui.$('h-month').textContent = MONTHS[now.getMonth()] + ' עד עכשיו';
+
+    // אימון שבאמצע (נשמר במכשיר)
+    var s = WA.session.get();
+    ui.$('h-resume').hidden = !s;
+    if (s) {
+      var done = s.result ? 'הסתיים, עוד לא נשמר' : 'התחיל ב-' + new Date(s.start).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+      ui.$('h-resume-t').textContent = WA.builder.label(s.plan.targets) + ' · ' + done;
+    }
   }
 
   WA.screens.home = { show: show };

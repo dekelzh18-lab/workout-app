@@ -32,6 +32,49 @@ window.WA = window.WA || {};
       ui._tt = setTimeout(function () { t.hidden = true; }, 2600);
     },
     reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
+    // אנימציות ממוזערות בתוך root: נבנות ורצות רק כשהן על המסך (IntersectionObserver).
+    // מחזיר פונקציה שעוצרת את כולן.
+    thumbs: function (root) {
+      var figs = [], io = null;
+      function make(svg) {
+        var ex = WA.byId(svg.dataset.thumb);
+        var f = WA.figure(svg, ex, { autoplay: false, lite: true });
+        if (!ex.poses) svg.classList.add('still');
+        svg._fig = f;
+        figs.push(f);
+        return f;
+      }
+      io = 'IntersectionObserver' in window ? new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          var svg = en.target, f = svg._fig;
+          if (en.isIntersecting && !f) f = make(svg);
+          if (!f || ui.reduced || !WA.byId(svg.dataset.thumb).poses) return;
+          if (en.isIntersecting) f.play(); else f.pause();
+        });
+      }) : null;
+      root.querySelectorAll('[data-thumb]').forEach(function (svg) {
+        if (io) io.observe(svg); else { var f = make(svg); if (!ui.reduced) f.play(); }
+      });
+      return function () {
+        if (io) io.disconnect();
+        figs.forEach(function (f) { f.stop(); });
+        figs = [];
+      };
+    },
+    // "40 שנ'" / "1:30"
+    secs: function (s) { return s === 60 ? 'דקה' : s < 120 ? s + ' שנ׳' : Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + ' דק׳'; },
+    clock: function (s) { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); },
+    // תגיות לשרירי היעד שהתרגילים מפעילים: ראשי (1) או משני (0.5).
+    targetTags: function (ids, only) {
+      var w = {};
+      ids.forEach(function (id) {
+        var ew = WA.builder.weights(WA.byId(id));
+        Object.keys(ew).forEach(function (t) { if ((w[t] || 0) < ew[t]) w[t] = ew[t]; });
+      });
+      return WA.builder.TARGETS.filter(function (t) { return w[t.id] >= 0.5 && (!only || only.indexOf(t.id) >= 0); })
+        .sort(function (a, b) { return w[b.id] - w[a.id]; })
+        .map(function (t) { return ui.tag(w[t.id] >= 1 ? 'primary' : 'secondary', t.name); }).join('');
+    },
     // מקרא קצר לרמות (הגדרות)
     legendHtml: function () {
       var short = { primary: 'עושה את רוב העבודה', secondary: 'עוזר, ועובד פחות', stabilizer: 'מחזיק את הגוף יציב' };
