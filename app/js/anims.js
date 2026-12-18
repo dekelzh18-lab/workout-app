@@ -322,6 +322,166 @@ window.WA = window.WA || {};
     ]
   };
 
+  // ---- מוט מתח וגומיות (ב2ב) ----
+  // מוט מתח בגובה 238, הידיים אוחזות בו (IK) והאגן זז (p.at). מאחור רואים את כל המוט ואת המשקוף.
+  var BAR = [6, 238];
+  var HANG_LAT = { shoulder: 20, elbow: 32, wrist: 40, hip: 10, knee: 9, ankle: 8, toe: 9 };
+  var HANG_LEGS = { thigh: -95, shin: -125, foot: -70 };
+  function hang(rest) {
+    return { anchor: 'hip', at: [0, 120], arms: 'ik', bend: 1, props: ['floor', { bar: BAR }], hand: 'fist',
+      lat: Object.assign({}, HANG_LAT, rest && rest.lat), views: (rest && rest.views) || ['back', 'side'] };
+  }
+  A.pullup = {
+    rig: hang(),
+    poses: [
+      Object.assign({ at: [0, 120], torso: 92, head: 92, wrist: BAR, lat: { elbow: 32 }, hold: 0.4, move: 1.4 }, HANG_LEGS),
+      Object.assign({ at: [-7, 186], torso: 97, head: 88, wrist: BAR, lat: { elbow: 50 }, hold: 0.3, move: 1.8 }, HANG_LEGS)
+    ]
+  };
+  A.hanging_knee_raise = {
+    rig: hang({ views: ['side', 'back'] }),
+    poses: [
+      { at: [0, 120], torso: 92, head: 92, wrist: BAR, thigh: -92, shin: -96, foot: -60, hold: 0.3, move: 1.2 },
+      { at: [2, 124], torso: 86, head: 90, wrist: BAR, thigh: 12, shin: -80, foot: -30, hold: 0.4, move: 1.6 }
+    ]
+  };
+  // גומייה מתחת לכפות הרגליים אל הידיים.
+  var FEET_BAND = [{ a: 'foot', b: 'wrist' }];
+  var STAND_POSE_BASE = { foot: -30, shin: -90, thigh: -90, torso: 90, head: 90 };
+  function stand(o) { return Object.assign({}, STAND_POSE_BASE, o); }
+  A.band_curl = {
+    rig: { anchor: 'ankle', at: [0, 8], arms: 'fk', views: ['front', 'side'], props: 'floor', hand: 'fist', bands: FEET_BAND,
+      lat: { shoulder: 20, elbow: 23, wrist: 23, hip: 10, knee: 11, ankle: 12, toe: 14 } },
+    poses: [
+      stand({ upper: -92, fore: -86, hold: 0.3, move: 1.2 }),
+      stand({ upper: -95, fore: 78, hold: 0.3, move: 1.8 })
+    ]
+  };
+  // דלת עם עוגן: קופסה צרה (הדלת) ונקודת העוגן עליה.
+  function door(x, y) { return [{ box: [x, 0, 5, 205], r: 0.5 }, { box: [x - 3, y - 3, 6, 6], r: 1.5 }]; }
+  A.band_row = {
+    rig: { anchor: 'ankle', at: [0, 8], arms: 'ik', bend: -1, views: ['side'], hand: 'fist', props: ['floor'].concat(door(98, 112)),
+      bands: [{ a: [98, 112], b: 'wrist' }] },
+    poses: [
+      { foot: -30, shin: -100, thigh: -78, torso: 92, head: 90, wrist: [62, 116], hold: 0.3, move: 1.2 },
+      { foot: -30, shin: -100, thigh: -78, torso: 94, head: 90, wrist: [14, 108], hold: 0.5, move: 1.6 }
+    ]
+  };
+  A.band_pull_apart = {
+    rig: { anchor: 'ankle', at: [0, 8], arms: 'fk', views: ['front', 'back'], props: 'floor', hand: 'fist', bands: [{ a: 'hands' }],
+      lat: STAND_LAT },
+    poses: [
+      stand({ upper: 0, fore: 0, lat: { elbow: 17, wrist: 11 }, hold: 0.3, move: 1.2 }),
+      stand({ upper: 0, fore: 0, lat: { elbow: 52, wrist: 82 }, hold: 0.5, move: 1.6 })
+    ]
+  };
+
+  var TOP = { torso: 97, head: 88, wrist: BAR }, BOTTOM = { torso: 92, head: 92, wrist: BAR };
+  A.scap_pull = {
+    rig: hang({ lat: { elbow: 31 } }),
+    poses: [
+      Object.assign({ at: [0, 116], hold: 0.4, move: 1.0 }, BOTTOM, HANG_LEGS),
+      Object.assign({ at: [0, 124], hold: 0.8, move: 1.2 }, BOTTOM, HANG_LEGS)
+    ]
+  };
+  A.negative_pullup = {
+    rig: hang(),
+    poses: [
+      Object.assign({ at: [-7, 186], lat: { elbow: 50 }, hold: 0.6, move: 3.2 }, TOP, HANG_LEGS),
+      Object.assign({ at: [0, 120], lat: { elbow: 32 }, hold: 0.4, move: 0.9 }, BOTTOM, HANG_LEGS)
+    ]
+  };
+  A.band_pullup = {
+    rig: Object.assign(hang(), { bands: [{ a: BAR, b: 'knee', fb: [6, 238], behind: true }] }),
+    poses: A.pullup.poses
+  };
+  A.chinup = {
+    rig: hang({ views: ['side', 'back'], lat: { wrist: 16 } }),
+    poses: [
+      Object.assign({ at: [0, 120], lat: { elbow: 22 }, hold: 0.4, move: 1.4 }, BOTTOM, HANG_LEGS),
+      Object.assign({ at: [-7, 186], lat: { elbow: 28 }, hold: 0.3, move: 1.8 }, TOP, HANG_LEGS)
+    ]
+  };
+  A.hanging_leg_raise = {
+    rig: hang({ views: ['side', 'back'] }),
+    poses: [
+      { at: [0, 120], torso: 92, head: 92, wrist: BAR, thigh: -92, shin: -94, foot: -55, hold: 0.3, move: 1.4 },
+      { at: [3, 124], torso: 84, head: 90, wrist: BAR, thigh: 2, shin: 2, foot: 60, hold: 0.4, move: 1.8 }
+    ]
+  };
+  A.band_hammer_curl = {
+    rig: Object.assign({}, A.band_curl.rig, { views: ['side', 'front'], lat: Object.assign({}, A.band_curl.rig.lat, { wrist: 21 }) }),
+    poses: A.band_curl.poses
+  };
+  A.band_pushdown = {
+    rig: { anchor: 'ankle', at: [0, 8], arms: 'fk', views: ['side'], hand: 'fist', props: ['floor'].concat(door(66, 188)),
+      bands: [{ a: [66, 188], b: 'wrist' }] },
+    poses: [
+      stand({ shin: -96, thigh: -84, torso: 84, head: 86, upper: -92, fore: 18, hold: 0.3, move: 1.2 }),
+      stand({ shin: -96, thigh: -84, torso: 84, head: 86, upper: -94, fore: -82, hold: 0.4, move: 1.8 })
+    ]
+  };
+  A.band_overhead_ext = {
+    rig: { anchor: 'ankle', at: [0, 8], arms: 'fk', views: ['side'], props: 'floor', hand: 'fist', bands: [{ a: 'foot', b: 'wrist', behind: true }] },
+    poses: [
+      stand({ upper: 102, fore: 255, hold: 0.3, move: 1.4 }),
+      stand({ upper: 98, fore: 98, hold: 0.4, move: 1.8 })
+    ]
+  };
+  A.band_pulldown = {
+    rig: { anchor: 'knee', at: [0, 4], arms: 'ik', bend: -1, views: ['side'], hand: 'fist', props: ['mat'].concat(door(62, 210)), mat: [-60, 40],
+      bands: [{ a: [62, 210], b: 'wrist' }] },
+    poses: [
+      { thigh: -90, shin: 180, foot: 180, torso: 86, head: 90, wrist: [36, 176], hold: 0.3, move: 1.2 },
+      { thigh: -90, shin: 180, foot: 180, torso: 92, head: 90, wrist: [14, 112], hold: 0.4, move: 1.8 }
+    ]
+  };
+  A.band_face_pull = {
+    rig: { anchor: 'ankle', at: [0, 8], arms: 'ik', bend: 1, views: ['side'], hand: 'fist', props: ['floor'].concat(door(98, 162)),
+      bands: [{ a: [98, 162], b: 'wrist' }] },
+    poses: [
+      stand({ wrist: [60, 160], hold: 0.3, move: 1.2 }),
+      stand({ torso: 92, wrist: [18, 170], hold: 0.5, move: 1.6 })
+    ]
+  };
+  A.band_chest_press = {
+    rig: { anchor: 'ankle', at: [0, 8], arms: 'ik', bend: -1, views: ['side'], hand: 'fist', props: ['floor'].concat(door(-62, 140)),
+      bands: [{ a: [-62, 140], b: 'wrist', behind: true }] },
+    poses: [
+      stand({ shin: -98, thigh: -84, torso: 86, head: 88, wrist: [22, 136], hold: 0.3, move: 1.2 }),
+      stand({ shin: -98, thigh: -84, torso: 86, head: 88, wrist: [64, 140], hold: 0.4, move: 1.6 })
+    ]
+  };
+  A.band_fly = {
+    rig: { anchor: 'ankle', at: [0, 8], arms: 'fk', views: ['front'], props: 'floor', hand: 'fist', lat: STAND_LAT,
+      bands: [{ a: [-60, 140], b: 'wrist', fb: [74, 146], behind: true }] },
+    poses: [
+      stand({ upper: -6, fore: -4, lat: { elbow: 50, wrist: 78 }, hold: 0.3, move: 1.4 }),
+      stand({ upper: -6, fore: -4, lat: { elbow: 28, wrist: 9 }, hold: 0.4, move: 1.6 })
+    ]
+  };
+  A.band_lateral_raise = {
+    rig: { anchor: 'ankle', at: [0, 8], arms: 'fk', views: ['front', 'back'], props: 'floor', hand: 'fist', lat: STAND_LAT, bands: FEET_BAND },
+    poses: [
+      stand({ upper: -88, fore: -86, lat: { elbow: 23, wrist: 25 }, hold: 0.3, move: 1.4 }),
+      stand({ upper: -4, fore: -6, lat: { elbow: 51, wrist: 80 }, hold: 0.4, move: 1.8 })
+    ]
+  };
+  A.band_shoulder_press = {
+    rig: { anchor: 'ankle', at: [0, 8], arms: 'fk', views: ['front', 'back'], props: 'floor', hand: 'fist', lat: STAND_LAT, bands: FEET_BAND },
+    poses: [
+      stand({ upper: -12, fore: 88, lat: { elbow: 48, wrist: 45 }, hold: 0.3, move: 1.4 }),
+      stand({ upper: 84, fore: 88, lat: { elbow: 32, wrist: 24 }, hold: 0.4, move: 1.8 })
+    ]
+  };
+  A.pallof_press = {
+    rig: { anchor: 'ankle', at: [0, 8], arms: 'ik', bend: -1, views: ['side'], props: 'floor', hand: 'fist', bands: [{ a: [-4, 124], b: 'wrist', behind: true }] },
+    poses: [
+      stand({ shin: -100, thigh: -80, torso: 90, wrist: [24, 124], hold: 0.3, move: 1.2 }),
+      stand({ shin: -100, thigh: -80, torso: 90, wrist: [64, 126], hold: 1.2, move: 1.4 })
+    ]
+  };
+
   WA.anims = A;
 
   // דמות עומדת עם הידיים לצד הגוף (מסך הכניסה, ותרגילים שעוד אין להם אנימציה).

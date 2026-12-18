@@ -217,6 +217,16 @@ window.WA = window.WA || {};
       s += '<rect class="prop" x="-30" y="-36" width="60" height="8" rx="2"/><rect class="prop" x="-4" y="-28" width="8" height="28"/>';
       pts.push([-30, 0], [30, 36]);
     }
+    // מוט מתח: מהצד רואים את החתך שלו (עיגול), מלפנים ומאחור את כל המוט ואת משקוף הדלת.
+    list.forEach(function (k) {
+      if (!k.bar) return;
+      var b = k.bar;
+      if (view !== 'side') s += '<rect class="prop" x="-58" y="' + (-b[1] - 14) + '" width="6" height="' + (b[1] + 14) + '"/>' +
+        '<rect class="prop" x="52" y="' + (-b[1] - 14) + '" width="6" height="' + (b[1] + 14) + '"/>' +
+        ln([-56, b[1]], [56, b[1]], 'barl', 4.5);
+      pts.push([view === 'side' ? b[0] - 4 : -58, b[1] + (view === 'side' ? 4 : 14)]);
+    });
+    if (j) s += bands(ex, view, j, p, true);
     if (view === 'side') list.forEach(function (k) {
       if (!k.box) return;
       var b = k.box;
@@ -228,10 +238,49 @@ window.WA = window.WA || {};
   }
   // ידית בקצה הכבל: מצוירת מעל הידיים.
   function handle(ex, view, j, p) {
-    if (ex.rig.props !== 'row') return '';
+    var s = bands(ex, view, j, p, false);
+    // מהצד, חתך המוט מצויר מעל כפות הידיים, כך שרואים שהן אוחזות בו.
+    if (view === 'side') [].concat(ex.rig.props || []).forEach(function (k) {
+      if (k.bar) s += '<circle class="bar" cx="' + k.bar[0] + '" cy="' + (-k.bar[1]) + '" r="2.6"/>';
+    });
+    if (ex.rig.props !== 'row') return s;
     // במבט מאחור הידית מול הגוף ולכן מוסתרת.
-    if (view !== 'side') return '';
-    return ln([j.wrist[0], j.wrist[1] - 6], [j.wrist[0], j.wrist[1] + 6], 'handle', 3);
+    if (view !== 'side') return s;
+    return s + ln([j.wrist[0], j.wrist[1] - 6], [j.wrist[0], j.wrist[1] + 6], 'handle', 3);
+  }
+
+  // מיקום מפרק לציור אביזרים: מהצד (הצד הרחוק מוזז קצת), או מלפנים/מאחור (s = 1 או 1-).
+  function jointAt(ex, view, j, p, name, s) {
+    var src = s < 0 && j.far ? Object.assign({}, j, j.far) : j;
+    if (name === 'foot') {
+      var a = jointAt(ex, view, j, p, 'ankle', s), t = jointAt(ex, view, j, p, 'toe', s);
+      return [(a[0] + t[0]) / 2, (a[1] + t[1]) / 2];
+    }
+    if (view === 'side') return s < 0 ? [src[name][0] + FAR_SHIFT[0], src[name][1] + FAR_SHIFT[1]] : src[name];
+    return [s * R.lat(ex.rig, p, name, s < 0), src[name][1]];
+  }
+  // גומיות: rig.bands = [{ a, b, fb, behind }]. a/b: נקודה [x, y] או שם מפרק ('wrist', 'foot', 'knee'),
+  // או 'hands' (גומייה בין שתי הידיים). fb: נקודת העוגן במבט מלפנים ומאחור ([x, y], משוכפלת לשני הצדדים).
+  // behind: הגומייה מצוירת מאחורי הגוף (עוגן שנמצא מאחורי המתאמן).
+  function bands(ex, view, j, p, behind) {
+    var out = '';
+    (ex.rig.bands || []).forEach(function (b) {
+      if (!!b.behind !== behind || !j) return;
+      if (b.a === 'hands') {
+        out += view === 'side' ? '' : ln(jointAt(ex, view, j, p, 'wrist', -1), jointAt(ex, view, j, p, 'wrist', 1), 'band', 2.2);
+        return;
+      }
+      (view === 'side' ? [1, -1] : [-1, 1]).forEach(function (s) {
+        var pt = function (q) {
+          if (typeof q === 'string') return jointAt(ex, view, j, p, q, s);
+          if (view === 'side') return q;
+          var f = b.fb || [0, q[1]];
+          return [s * f[0], f[1]];
+        };
+        out += ln(pt(b.a), pt(b.b), 'band' + (view === 'side' && s < 0 ? ' far' : ''), 2.2);
+      });
+    });
+    return out;
   }
 
   function levels(ex) {

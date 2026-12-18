@@ -214,6 +214,10 @@ svg{flex:none}
 .mat{fill:#6f86ff}
 .prop{fill:rgb(255 255 255 / .22)}
 .cable{stroke:rgb(255 255 255 / .7)}
+.band{stroke:#ffc83d;stroke-linecap:round}
+.band.far{stroke:#c99a1e}
+.bar{fill:#d9dde6;stroke:#1d1d1f;stroke-width:.8}
+.barl{stroke:#d9dde6;stroke-linecap:round}
 .handle{stroke:#1d1d1f;stroke-linecap:round}
 
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
