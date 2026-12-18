@@ -1,7 +1,7 @@
 // דף תרגיל: אנימציה גדולה עם שליטה (מבט, איטי, עצירה), שרירים לפי רמה, ביצוע, גרסאות וסרטון.
 (function () {
   var ui = WA.ui, $ = ui.$;
-  var VIEW = { side: 'מהצד', front: 'מלפנים', back: 'מאחור' };
+  var VIEW = { side: 'מהצד', front: 'מלפנים', back: 'מאחור', top: 'מלמעלה' };
   var big = null, cur = null;
 
   $('e-fav').innerHTML = ui.icon.star;

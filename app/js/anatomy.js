@@ -243,7 +243,7 @@ window.WA = window.WA || {};
   // אילו אזורים רואים בכל מבט (כדי להגיד למשתמש מה לא נראה).
   WA.visibleIn = function (view) {
     var set = {};
-    WA.anatomy[view].forEach(function (part) {
+    WA.anatomy[view === 'top' ? 'back' : view].forEach(function (part) {
       part.items.forEach(function (it) { if (it.region) set[it.region] = 1; });
     });
     return set;

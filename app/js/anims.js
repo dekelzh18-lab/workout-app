@@ -92,6 +92,236 @@ window.WA = window.WA || {};
     ]
   };
 
+  // ---- בית: פלג גוף תחתון ----
+  A.sumo_squat = {
+    rig: { anchor: 'ankle', at: [0, 8], arms: 'fk', views: ['front', 'side', 'back'], props: 'floor', hand: 'fist',
+      lat: { shoulder: 20, elbow: 21, wrist: 5, hip: 10, knee: 20, ankle: 27, toe: 32 } },
+    poses: [
+      { foot: -30, shin: -90, thigh: -90, torso: 90, head: 90, upper: -80, fore: 45, lat: { knee: 19 }, hold: 0.4, move: 1.8 },
+      { foot: -30, shin: -105, thigh: -15, torso: 72, head: 80, upper: -100, fore: 25, lat: { knee: 31 }, hold: 0.2, move: 1.2 }
+    ]
+  };
+  A.lateral_lunge = {
+    rig: { anchor: 'ankle', at: [0, 8], arms: 'fk', views: ['front'], props: 'floor', hand: 'fist',
+      lat: { shoulder: 20, elbow: 21, wrist: 5, hip: 10, knee: 11, ankle: 12, toe: 14 } },
+    poses: [
+      { foot: -30, shin: -90, thigh: -90, torso: 90, head: 90, upper: -80, fore: 45, lat: { knee: 11, ankle: 12, toe: 14 },
+        far: { thigh: -90, shin: -90, lat: { knee: 11, ankle: 12, toe: 14 } }, hold: 0.4, move: 1.4 },
+      { foot: -30, shin: -110, thigh: -20, torso: 65, head: 80, upper: -100, fore: 25, lat: { knee: 24, ankle: 24, toe: 26 },
+        far: { thigh: -40, shin: -40, lat: { knee: 36, ankle: 62, toe: 66 } }, hold: 0.3, move: 1.2 }
+    ]
+  };
+  A.step_up = {
+    rig: { anchor: 'ankle', at: [30, 56], arms: 'fk', views: ['side'], props: ['floor'].concat(chair(14, 1)), hand: 'fist' },
+    poses: [
+      { foot: -30, shin: -75, thigh: 5, torso: 75, head: 80, upper: -70, fore: -55,
+        far: { thigh: -71.4, shin: -93.7, foot: -30, upper: -105, fore: -95 }, hold: 0.3, move: 1.4 },
+      { foot: -30, shin: -90, thigh: -90, torso: 90, head: 90, upper: -100, fore: -95,
+        far: { thigh: -60, shin: -110, foot: -40, upper: -78, fore: -60 }, hold: 0.4, move: 1.4 }
+    ]
+  };
+  A.bulgarian_squat = {
+    rig: { anchor: 'ankle', at: [0, 8], arms: 'fk', views: ['side'], props: ['floor'].concat(chair(-70, -1)), hand: 'fist' },
+    poses: [
+      { foot: -30, shin: -93, thigh: -70, torso: 85, head: 88, upper: -85, fore: -82,
+        far: { thigh: -126.1, shin: -171.2, foot: 185 }, hold: 0.3, move: 1.6 },
+      { foot: -30, shin: -95, thigh: -5, torso: 78, head: 82, upper: -88, fore: -84,
+        far: { thigh: -112.5, shin: 125.1, foot: 185 }, hold: 0.2, move: 1.2 }
+    ]
+  };
+  A.jump_squat = {
+    rig: { anchor: 'ankle', at: [0, 8], arms: 'fk', views: ['side', 'front'], props: 'floor', hand: 'fist',
+      lat: { shoulder: 20, elbow: 22, wrist: 22, hip: 10, knee: 11, ankle: 12, toe: 14 } },
+    poses: [
+      { at: [0, 8], foot: -30, shin: -90, thigh: -90, torso: 90, head: 90, upper: -95, fore: -90, lat: { knee: 11 }, hold: 0.3, move: 0.9 },
+      { at: [0, 8], foot: -30, shin: -115, thigh: -10, torso: 55, head: 72, upper: -130, fore: -120, lat: { knee: 16 }, hold: 0.05, move: 0.35 },
+      { at: [0, 34], foot: -75, shin: -92, thigh: -90, torso: 92, head: 90, upper: 70, fore: 80, lat: { knee: 11 }, hold: 0.05, move: 0.45 }
+    ]
+  };
+  A.single_leg_bridge = {
+    rig: { anchor: 'ankle', at: [0, 8], arms: 'fk', views: ['side'], props: 'mat', mat: [-135, 40], hand: 'fist' },
+    poses: [
+      { foot: -30, shin: -70, thigh: 51.7, torso: 180, head: 180, upper: 0, fore: 0, far: { thigh: 45, shin: 45, foot: 60 }, hold: 0.3, move: 1.2 },
+      { foot: -30, shin: -85, thigh: 22.5, torso: 202.5, head: 185, upper: 0, fore: 0, far: { thigh: 22.5, shin: 22.5, foot: 40 }, hold: 0.8, move: 1.6 }
+    ]
+  };
+  A.single_leg_rdl = {
+    rig: { anchor: 'ankle', at: [0, 8], arms: 'fk', views: ['side'], props: 'floor', hand: 'fist' },
+    poses: [
+      { foot: -30, shin: -90, thigh: -90, torso: 90, head: 90, upper: -90, fore: -90, far: { thigh: -100, shin: -105, foot: -45 }, hold: 0.4, move: 1.8 },
+      { foot: -30, shin: -96, thigh: -84, torso: 12, head: 5, upper: -90, fore: -90, far: { thigh: 186, shin: 186, foot: -80 }, hold: 0.4, move: 1.6 }
+    ]
+  };
+  A.calf_raise = {
+    rig: { anchor: 'toe', at: [12.1, 1], arms: 'fk', views: ['side', 'back'], props: 'floor', hand: 'fist', lat: STAND_LAT },
+    poses: [
+      { foot: -30, shin: -90, thigh: -90, torso: 90, head: 90, upper: -88, fore: -86, lat: { elbow: 23, wrist: 24 }, hold: 0.3, move: 0.9 },
+      { foot: -62, shin: -90, thigh: -90, torso: 90, head: 90, upper: -88, fore: -86, lat: { elbow: 23, wrist: 24 }, hold: 0.6, move: 1.4 }
+    ]
+  };
+  A.single_leg_calf_raise = {
+    rig: { anchor: 'toe', at: [12, 16], arms: 'fk', views: ['side'], props: ['floor', { box: [2, 0, 70, 15], r: 1 }], hand: 'fist' },
+    poses: [
+      { foot: 15, shin: -90, thigh: -90, torso: 90, head: 90, upper: -88, fore: -86, far: { thigh: -100, shin: 172, foot: -95 }, hold: 0.3, move: 1.2 },
+      { foot: -62, shin: -90, thigh: -90, torso: 90, head: 90, upper: -88, fore: -86, far: { thigh: -100, shin: 172, foot: -95 }, hold: 0.5, move: 1.6 }
+    ]
+  };
+
+  // ---- בית: פלג גוף עליון ----
+  var PUSH_RIG = { anchor: 'toe', at: [0, 0], arms: 'ik', bend: -1, views: ['side'], props: 'mat', hand: 'flat' };
+  A.incline_pushup = {
+    rig: { anchor: 'toe', at: [0, 0], arms: 'ik', bend: -1, views: ['side'], hand: 'flat',
+      props: ['floor', { box: [118, 0, 72, 40], r: 3 }, { box: [176, 40, 14, 32], r: 3 }] },
+    poses: [
+      { foot: -120, shin: 218, thigh: 218, torso: 38, head: 38, wrist: [130, 42], hold: 0.4, move: 1.8 },
+      { foot: -125, shin: 206, thigh: 206, torso: 26, head: 26, wrist: [130, 42], hold: 0.2, move: 1.0 }
+    ]
+  };
+  A.knee_pushup = {
+    rig: { anchor: 'knee', at: [0, 4], arms: 'ik', bend: -1, views: ['side'], props: 'mat', mat: [-60, 120], hand: 'flat' },
+    poses: [
+      { shin: 160, foot: 180, thigh: 215, torso: 35, head: 35, wrist: [84, 0], hold: 0.4, move: 1.8 },
+      { shin: 160, foot: 180, thigh: 194, torso: 14, head: 14, wrist: [84, 0], hold: 0.2, move: 1.0 }
+    ]
+  };
+  A.wide_pushup = {
+    rig: PUSH_RIG,
+    poses: [
+      { foot: -120, shin: 200, thigh: 200, torso: 20, wrist: [144, 0], hold: 0.4, move: 2.0 },
+      { foot: -140, shin: 186.5, thigh: 186.5, torso: 6.5, wrist: [144, 0], hold: 0.2, move: 1.0 }
+    ]
+  };
+  A.close_pushup = {
+    rig: PUSH_RIG,
+    poses: [
+      { foot: -120, shin: 200, thigh: 200, torso: 20, wrist: [134, 0], hold: 0.4, move: 2.0 },
+      { foot: -140, shin: 187.5, thigh: 187.5, torso: 7.5, wrist: [134, 0], hold: 0.2, move: 1.0 }
+    ]
+  };
+  A.decline_pushup = {
+    rig: { anchor: 'toe', at: [0, 48], arms: 'ik', bend: -1, views: ['side'], hand: 'flat', props: ['floor'].concat(chair(10, -1)) },
+    poses: [
+      { foot: -120, shin: 181, thigh: 181, torso: 1, head: 0, wrist: [150, 0], hold: 0.4, move: 2.0 },
+      { foot: -125, shin: 168, thigh: 168, torso: -12, head: -14, wrist: [150, 0], hold: 0.2, move: 1.0 }
+    ]
+  };
+  A.pike_pushup = {
+    rig: { anchor: 'toe', at: [0, 0], arms: 'ik', bend: -1, views: ['side'], props: 'mat', mat: [-14, 150], hand: 'flat' },
+    poses: [
+      { foot: -100, shin: -120.6, thigh: -120.6, torso: -50, head: -50, wrist: [118, 0], hold: 0.4, move: 1.8 },
+      { foot: -105, shin: -128, thigh: -128, torso: -62, head: -66, wrist: [118, 0], hold: 0.2, move: 1.0 }
+    ]
+  };
+  A.table_row = {
+    rig: { anchor: 'ankle', at: [100, 6], arms: 'ik', bend: 1, views: ['side'], hand: 'fist',
+      props: ['floor', { box: [-150, 72, 110, 5], r: 1 }, { box: [-146, 0, 4, 72], r: 1 }, { box: [-48, 0, 4, 72], r: 1 }] },
+    poses: [
+      { foot: 95, shin: -3, thigh: -3, torso: 177, head: 177, wrist: [-41, 70], hold: 0.3, move: 1.2 },
+      { foot: 95, shin: -14, thigh: -14, torso: 166, head: 168, wrist: [-41, 70], hold: 0.4, move: 1.6 }
+    ]
+  };
+  // שכיבה על הבטן: התנוחות כמו בעמידה, והדמות מסובבת (tilt: -90). במבט מלמעלה רואים את הגב.
+  var PRONE = { anchor: 'hip', at: [0, 0], arms: 'fk', tilt: -90, shift: [0, 13], props: 'mat', mat: [-100, 110], hand: 'fist',
+    lat: { shoulder: 20, elbow: 22, wrist: 24, hip: 10, knee: 10, ankle: 9, toe: 9 } };
+  var PRONE_LEGS = { thigh: -92, shin: -92, foot: -5 };
+  function prone(o) { return Object.assign({ torso: 92, head: 95 }, PRONE_LEGS, o); }
+  A.reverse_snow_angel = {
+    rig: Object.assign({}, PRONE, { views: ['top'] }),
+    poses: [
+      prone({ upper: -95, fore: -95, lat: { elbow: 26, wrist: 30 }, hold: 0.3, move: 1.6 }),
+      prone({ upper: 0, fore: 0, lat: { elbow: 52, wrist: 82 }, hold: 0.1, move: 1.4 }),
+      prone({ upper: 95, fore: 95, lat: { elbow: 30, wrist: 34 }, hold: 0.3, move: 1.4 }),
+      prone({ upper: 0, fore: 0, lat: { elbow: 52, wrist: 82 }, hold: 0.1, move: 1.6 })
+    ]
+  };
+  A.ytw = {
+    rig: Object.assign({}, PRONE, { views: ['top'] }),
+    poses: [
+      prone({ upper: 60, fore: 60, lat: { elbow: 36, wrist: 50 }, hold: 0.8, move: 1.0 }),
+      prone({ upper: 0, fore: 0, lat: { elbow: 52, wrist: 82 }, hold: 0.8, move: 1.0 }),
+      prone({ upper: -30, fore: 60, lat: { elbow: 46, wrist: 44 }, hold: 0.8, move: 1.0 })
+    ]
+  };
+  A.superman = {
+    rig: Object.assign({}, PRONE, { views: ['side', 'top'] }),
+    poses: [
+      prone({ torso: 90, head: 92, thigh: -90, shin: -90, upper: 88, fore: 88, lat: { elbow: 26, wrist: 28 }, hold: 0.4, move: 1.2 }),
+      prone({ torso: 98, head: 104, thigh: -100, shin: -100, upper: 104, fore: 104, lat: { elbow: 26, wrist: 28 }, hold: 1.0, move: 1.4 })
+    ]
+  };
+
+  // ---- ליבה ----
+  A.plank = {
+    rig: { anchor: 'toe', at: [0, 0], arms: 'ik', bend: -1, views: ['side'], props: 'mat', mat: [-14, 195], hand: 'fist' },
+    poses: [
+      { foot: -110, shin: 188.7, thigh: 188.7, torso: 8.7, head: 10, wrist: [178, 4], hold: 1.6, move: 1.2 },
+      { foot: -112, shin: 187.5, thigh: 188.2, torso: 8.2, head: 8, wrist: [178, 4], hold: 1.6, move: 1.2 }
+    ]
+  };
+  A.side_plank = {
+    rig: { anchor: 'ankle', at: [0, 8], arms: 'fk', views: ['front'], props: 'mat', tilt: 72, pivot: [0, 0], shift: [0, 13], hand: 'fist',
+      lat: { shoulder: 20, elbow: 51, wrist: 51, hip: 10, knee: 8, ankle: 7, toe: 8 } },
+    poses: [
+      { foot: -30, shin: -90, thigh: -90, torso: 90, head: 90, upper: 0, fore: 0, lat: { elbow: 52, wrist: 82 },
+        far: { upper: -15, fore: 0, lat: { elbow: 51, wrist: 53 } }, hold: 2, move: 1 },
+      { foot: -30, shin: -90, thigh: -90, torso: 90, head: 92, upper: 4, fore: 4, lat: { elbow: 52, wrist: 82 },
+        far: { upper: -15, fore: 0, lat: { elbow: 51, wrist: 53 } }, hold: 2, move: 1 }
+    ]
+  };
+  var SUPINE = { anchor: 'hip', at: [0, 14], arms: 'fk', views: ['side'], props: 'mat', mat: [-120, 120], hand: 'fist' };
+  var TABLE = { thigh: 90, shin: 0, foot: 75 }, UP = { upper: 90, fore: 90 };
+  function dbug(o) { return Object.assign({ torso: 180, head: 180 }, TABLE, UP, o); }
+  A.dead_bug = {
+    rig: SUPINE,
+    poses: [
+      dbug({ far: Object.assign({}, TABLE, UP), hold: 0.3, move: 1.4 }),
+      dbug({ thigh: 12, shin: 12, foot: 60, far: Object.assign({}, TABLE, { upper: 172, fore: 172 }), hold: 0.4, move: 1.4 }),
+      dbug({ far: Object.assign({}, TABLE, UP), hold: 0.3, move: 1.4 }),
+      dbug({ upper: 172, fore: 172, far: { thigh: 12, shin: 12, foot: 60, upper: 90, fore: 90 }, hold: 0.4, move: 1.4 })
+    ]
+  };
+  var BIKE_IN = { thigh: 72, shin: -12, foot: 50 }, BIKE_OUT = { thigh: 18, shin: 18, foot: 70 };
+  A.bicycle_crunch = {
+    rig: Object.assign({}, SUPINE, { arms: 'ik', bend: 1 }),
+    poses: [
+      Object.assign({ torso: 152, head: 140, wrist: [-60, 56], far: Object.assign({ wrist: [-60, 56] }, BIKE_OUT), hold: 0.2, move: 0.9 }, BIKE_IN),
+      Object.assign({ torso: 152, head: 140, wrist: [-60, 56], far: Object.assign({ wrist: [-60, 56] }, BIKE_IN), hold: 0.2, move: 0.9 }, BIKE_OUT)
+    ]
+  };
+  A.lying_leg_raise = {
+    rig: SUPINE,
+    poses: [
+      { thigh: 6, shin: 6, foot: 60, torso: 180, head: 180, upper: 0, fore: 0, hold: 0.3, move: 1.6 },
+      { thigh: 88, shin: 88, foot: 140, torso: 180, head: 180, upper: 0, fore: 0, hold: 0.3, move: 2.0 }
+    ]
+  };
+  A.hollow_hold = {
+    rig: SUPINE,
+    poses: [
+      { thigh: 16, shin: 16, foot: 70, torso: 164, head: 158, upper: 172, fore: 172, hold: 1.5, move: 1.2 },
+      { thigh: 19, shin: 19, foot: 72, torso: 161, head: 155, upper: 168, fore: 168, hold: 1.5, move: 1.2 }
+    ]
+  };
+  // טוויסט רוסי מהצד: הידיים יורדות לרצפה ליד האגן, פעם בצד הקרוב ופעם בצד הרחוק (מאחורי הגוף).
+  var RT = { thigh: 40, shin: -10, foot: 40, torso: 122, head: 112 };
+  A.russian_twist = {
+    rig: { anchor: 'hip', at: [0, 14], arms: 'ik', bend: -1, views: ['side'], props: 'mat', mat: [-60, 90], hand: 'fist' },
+    poses: [
+      Object.assign({ wrist: [12, 46], far: { wrist: [16, 46] }, hold: 0.05, move: 0.6 }, RT),
+      Object.assign({ wrist: [6, 12], far: { wrist: [12, 22] }, hold: 0.15, move: 0.6 }, RT),
+      Object.assign({ wrist: [12, 46], far: { wrist: [16, 46] }, hold: 0.05, move: 0.6 }, RT),
+      Object.assign({ wrist: [-6, 24], far: { wrist: [-2, 12] }, hold: 0.15, move: 0.6 }, RT)
+    ]
+  };
+  var MC_BACK = { thigh: 200, shin: 200, foot: -120 }, MC_IN = { thigh: 350, shin: 210, foot: -60 };
+  A.mountain_climber = {
+    rig: { anchor: 'hip', at: [0, 43], arms: 'ik', bend: -1, views: ['side'], props: 'mat', mat: [-100, 70], hand: 'flat' },
+    poses: [
+      Object.assign({ torso: 20, head: 20, wrist: [48, 0], far: Object.assign({}, MC_BACK), hold: 0.1, move: 0.45 }, MC_IN),
+      Object.assign({ torso: 20, head: 20, wrist: [48, 0], far: Object.assign({}, MC_IN), hold: 0.1, move: 0.45 }, MC_BACK)
+    ]
+  };
+
   WA.anims = A;
 
   // דמות עומדת עם הידיים לצד הגוף (מסך הכניסה, ותרגילים שעוד אין להם אנימציה).

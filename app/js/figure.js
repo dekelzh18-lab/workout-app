@@ -60,7 +60,8 @@ window.WA = window.WA || {};
       F['torso:center'] = frame([0, hy], [0, sy], [1, 0], BULK.fb.torso);
       F['neck:center'] = frame([0, sy], [0, j.head[1]], [1, 0], BULK.fb.neck);
       [-1, 1].forEach(function (s) {
-        var P = function (k) { return [s * R.lat(rig, p, k === 'hand' ? 'wrist' : k), j[k][1]]; };
+        var src = s < 0 && j.far ? Object.assign({}, j, j.far) : j;
+        var P = function (k) { return [s * R.lat(rig, p, k === 'hand' ? 'wrist' : k, s < 0), src[k][1]]; };
         var hand = P('wrist'), dw = dirOf(P('elbow'), hand);
         Object.keys(LIMB_SEGS).forEach(function (seg) {
           var a = P(LIMB_SEGS[seg][0]);
@@ -70,6 +71,17 @@ window.WA = window.WA || {};
           F[seg + ':' + s] = frame(a, b, n, BULK.fb[seg]);
         });
       });
+    }
+    // הטיה של כל הדמות (פלאנק צידי, מבט מלמעלה): סיבוב סביב pivot ואז הזזה ב-shift.
+    // בשכיבה על הבטן התנוחות נכתבות כמו בעמידה (למעלה = לכיוון הראש), והדמות מסובבת ב-tilt: -90.
+    var tilt = p.tilt != null ? p.tilt : rig.tilt || 0;
+    if (tilt) {
+      var c = Math.cos(tilt * Math.PI / 180), sn = Math.sin(tilt * Math.PI / 180);
+      var pv = rig.pivot || [0, 0], sh2 = rig.shift || [0, 0];
+      var rot = function (v) { return [v[0] * c - v[1] * sn, v[0] * sn + v[1] * c]; };
+      var pt = function (q) { var r = rot([q[0] - pv[0], q[1] - pv[1]]); return [r[0] + pv[0] + sh2[0], r[1] + pv[1] + sh2[1]]; };
+      Object.keys(F).forEach(function (k) { var f = F[k]; F[k] = { a: pt(f.a), du: rot(f.du), n: rot(f.n) }; });
+      if (view === 'side') Object.keys(j).forEach(function (k) { if (Array.isArray(j[k])) j[k] = pt(j[k]); });
     }
     return { F: F, j: j };
   }
@@ -133,9 +145,11 @@ window.WA = window.WA || {};
   //   לצללית של איבר: אחרי השריר האחרון שלו, כך שגם השרירים מוצללים.
   //   לפנים ולנעל: מיד אחריהן, לפני העיניים, השיער והשרוכים.
   var DETAIL = { ln: 1, feat: 1, hair: 1, skin: 1, sole: 1 };
+  // מבט מלמעלה (שכיבה על הבטן) = מבט מאחור, מסובב ב-90°.
+  function AV(view) { return view === 'top' ? 'back' : view; }
   function instances(view, ex) {
     var out = [], hand = ex.rig.hand || 'fist';
-    WA.anatomy[view].forEach(function (part, pi) {
+    WA.anatomy[AV(view)].forEach(function (part, pi) {
       var keys = part.limb === 'both' ? ['-1', '1'] : [part.limb];
       keys.forEach(function (k) {
         var arr = [];
@@ -178,8 +192,9 @@ window.WA = window.WA || {};
   function props(ex, view, j, p) {
     var list = [].concat(ex.rig.props || []), s = '', pts = [];
     var kind = list.filter(function (k) { return typeof k === 'string'; })[0];
+    if (view === 'top') return { svg: '', pts: [] };   // מבט מלמעלה: בלי רצפה וצל
     // צל רך על הרצפה מתחת לדמות (רק בציור, לא בחישוב הגבולות).
-    if (j) {
+    if (j && !(ex.rig.tilt && view !== 'side')) {
       var xs = view === 'side' ? [j.toe[0], j.ankle[0], j.hip[0], j.shoulder[0], j.wrist[0]] : [-26, 26];
       var x0 = Math.min.apply(0, xs), x1 = Math.max.apply(0, xs);
       s += '<ellipse class="fshadow" cx="' + ((x0 + x1) / 2).toFixed(1) + '" cy="0" rx="' + ((x1 - x0) / 2 + 10).toFixed(1) + '" ry="2.6"/>';

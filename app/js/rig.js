@@ -40,15 +40,18 @@ window.WA = window.WA || {};
 
   // מחשב את מיקום כל המפרקים בתנוחה (מבט מהצד).
   function solve(rig, p) {
-    var j = {};
+    var j = {}, at = p.at || rig.at;   // p.at: העוגן זז (למשל בקפיצה)
     if (rig.anchor === 'toe') {
-      j.toe = rig.at; j.ankle = sub(j.toe, V(p.foot, L.foot));
+      j.toe = at; j.ankle = sub(j.toe, V(p.foot, L.foot));
       j.knee = sub(j.ankle, V(p.shin, L.shin)); j.hip = sub(j.knee, V(p.thigh, L.thigh));
     } else if (rig.anchor === 'ankle') {
-      j.ankle = rig.at; j.toe = add(j.ankle, V(p.foot, L.foot));
+      j.ankle = at; j.toe = add(j.ankle, V(p.foot, L.foot));
       j.knee = sub(j.ankle, V(p.shin, L.shin)); j.hip = sub(j.knee, V(p.thigh, L.thigh));
+    } else if (rig.anchor === 'knee') {
+      j.knee = at; j.hip = sub(j.knee, V(p.thigh, L.thigh));
+      j.ankle = add(j.knee, V(p.shin, L.shin)); j.toe = add(j.ankle, V(p.foot, L.foot));
     } else {
-      j.hip = rig.at; j.knee = add(j.hip, V(p.thigh, L.thigh));
+      j.hip = at; j.knee = add(j.hip, V(p.thigh, L.thigh));
       j.ankle = add(j.knee, V(p.shin, L.shin)); j.toe = add(j.ankle, V(p.foot, L.foot));
     }
     j.shoulder = add(j.hip, V(p.torso, L.torso));
@@ -79,8 +82,10 @@ window.WA = window.WA || {};
   }
 
   // המרחק לצד (z) של מפרק, למבט מלפנים ומאחור. אפשר לשנות אותו בתנוחה (p.lat).
-  function lat(rig, p, k) {
+  // far=true: הצד השני במבט מלפנים ומאחור (p.far.lat), לתרגילים לא סימטריים.
+  function lat(rig, p, k, far) {
     if (k === 'head') return 0;
+    if (far && p.far && p.far.lat && k in p.far.lat) return p.far.lat[k];
     if (p.lat && k in p.lat) return p.lat[k];
     return rig.lat ? rig.lat[k] || 0 : 0;
   }
