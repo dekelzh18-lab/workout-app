@@ -46,7 +46,9 @@ window.WA = window.WA || {};
     if (view === 'side') {
       ['near', 'far'].forEach(function (limb) {
         var sh = limb === 'far' ? FAR_SHIFT : [0, 0];
-        var J = function (k) { return [j[k][0] + sh[0], j[k][1] + sh[1]]; };
+        var src = limb === 'far' && j.far ? Object.assign({}, j, j.far) : j;
+        if (src !== j) withHand(src, rig);
+        var J = function (k) { return [src[k][0] + sh[0], src[k][1] + sh[1]]; };
         Object.keys(SIDE_SEGS).forEach(function (s) {
           var d = SIDE_SEGS[s];
           F[s + ':' + limb] = sideFrame(J(d[0]), J(d[1]), d[2], BULK.side[s]);
@@ -171,8 +173,11 @@ window.WA = window.WA || {};
     return '<line class="' + cls + '" x1="' + A[0].toFixed(2) + '" y1="' + (-A[1]).toFixed(2) +
       '" x2="' + B[0].toFixed(2) + '" y2="' + (-B[1]).toFixed(2) + '" stroke-width="' + w + '"/>';
   }
+  // props: מחרוזת ('mat', 'floor', 'row') או רשימה שיכולה לכלול גם קופסאות { box: [x, y, רוחב, גובה] }
+  // (כיסא, שולחן, קיר, מדרגה). הקופסאות מצוירות רק במבט מהצד.
   function props(ex, view, j, p) {
-    var kind = ex.rig.props, s = '', pts = [];
+    var list = [].concat(ex.rig.props || []), s = '', pts = [];
+    var kind = list.filter(function (k) { return typeof k === 'string'; })[0];
     // צל רך על הרצפה מתחת לדמות (רק בציור, לא בחישוב הגבולות).
     if (j) {
       var xs = view === 'side' ? [j.toe[0], j.ankle[0], j.hip[0], j.shoulder[0], j.wrist[0]] : [-26, 26];
@@ -180,8 +185,9 @@ window.WA = window.WA || {};
       s += '<ellipse class="fshadow" cx="' + ((x0 + x1) / 2).toFixed(1) + '" cy="0" rx="' + ((x1 - x0) / 2 + 10).toFixed(1) + '" ry="2.6"/>';
     }
     if (kind === 'mat' && view === 'side') {
-      s += '<rect class="mat" x="-14" y="0" width="190" height="3" rx="1.5"/>';
-      pts.push([-14, -3], [176, 0]);
+      var mx = ex.rig.mat || [-14, 176];   // הקצוות של המזרן (ברירת מחדל: שכיבות סמיכה)
+      s += '<rect class="mat" x="' + mx[0] + '" y="0" width="' + (mx[1] - mx[0]) + '" height="3" rx="1.5"/>';
+      pts.push([mx[0], -3], [mx[1], 0]);
     }
     if (kind === 'row' && view === 'side') {
       s += '<rect class="prop" x="-28" y="-36" width="56" height="8" rx="2"/>' +
@@ -196,6 +202,12 @@ window.WA = window.WA || {};
       s += '<rect class="prop" x="-30" y="-36" width="60" height="8" rx="2"/><rect class="prop" x="-4" y="-28" width="8" height="28"/>';
       pts.push([-30, 0], [30, 36]);
     }
+    if (view === 'side') list.forEach(function (k) {
+      if (!k.box) return;
+      var b = k.box;
+      s += '<rect class="prop" x="' + b[0] + '" y="' + (-(b[1] + b[3])) + '" width="' + b[2] + '" height="' + b[3] + '" rx="' + (k.r == null ? 1.5 : k.r) + '"/>';
+      pts.push([b[0], b[1]], [b[0] + b[2], b[1] + b[3]]);
+    });
     s += '<line class="floor" x1="-400" y1="' + (kind === 'mat' && view === 'side' ? 3 : 0) + '" x2="400" y2="' + (kind === 'mat' && view === 'side' ? 3 : 0) + '"/>';
     return { svg: s, pts: pts };
   }
@@ -241,6 +253,7 @@ window.WA = window.WA || {};
   // opts.lite: בלי קווי סיבים (לתצוגות הממוזערות).
   WA.figure = function (svg, ex, opts) {
     opts = opts || {};
+    ex = WA.animOf ? WA.animOf(ex) : ex;   // בלי אנימציה: דמות עומדת עם השרירים של התרגיל
     var state = { view: opts.view || ex.rig.views[0], speed: 1, playing: true, t: 0, last: 0, raf: 0 };
     var cycle = ex.poses.reduce(function (s, p) { return s + p.hold + p.move; }, 0);
     var lv = levels(ex);

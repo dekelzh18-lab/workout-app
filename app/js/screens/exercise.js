@@ -67,16 +67,18 @@
     $('e-variants').innerHTML = variant('קל יותר', cur.easier) + variant('קשה יותר', cur.harder);
     $('e-yt').href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(cur.yt);
 
-    var views = cur.rig.views;
+    var anim = WA.animOf(cur), views = anim.rig.views;
+    $('e-soon').hidden = !anim.still;
+    $('e-motion').hidden = !!anim.still;
     $('e-views').innerHTML = views.length > 1 ? views.map(function (v, i) {
       return '<button type="button" class="vbtn" data-view="' + v + '" aria-pressed="' + (i === 0) + '">' + VIEW[v] + '</button>';
     }).join('') : '';
     $('e-slow').setAttribute('aria-pressed', 'false');
     big = WA.figure($('e-svg'), cur, {
-      autoplay: !ui.reduced,
+      autoplay: !ui.reduced && !anim.still,
       onBox: function (ar) { $('e-stage').style.setProperty('--ar', Math.min(1.6, Math.max(0.9, ar))); }
     });
-    $('e-svg').setAttribute('aria-label', 'אנימציה: ' + cur.name + '. השרירים שעובדים צבועים לפי רמה.');
+    $('e-svg').setAttribute('aria-label', (anim.still ? 'דמות עם השרירים של: ' : 'אנימציה: ') + cur.name + '. השרירים שעובדים צבועים לפי רמה.');
     setPlayBtn();
     hiddenNote(views[0]);
     syncButtons();

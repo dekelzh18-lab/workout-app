@@ -60,6 +60,21 @@ window.WA = window.WA || {};
       j.elbow = add(j.shoulder, V(p.upper, L.upper));
       j.wrist = add(j.elbow, V(p.fore, L.fore));
     }
+    // רגל וזרוע רחוקות בזוויות משלהן (לאנג', ציפור-כלב וכו'). מה שלא הוגדר נשאר כמו בצד הקרוב.
+    if (p.far) {
+      var f = p.far, g = function (k) { return f[k] == null ? p[k] : f[k]; }, J = {};
+      J.knee = add(j.hip, V(g('thigh'), L.thigh));
+      J.ankle = add(J.knee, V(g('shin'), L.shin));
+      J.toe = add(J.ankle, V(g('foot'), L.foot));
+      if (f.wrist) {
+        var r2 = ik(j.shoulder, f.wrist, L.upper, L.fore, f.bend || rig.bend || -1);
+        J.elbow = r2.elbow; J.wrist = r2.wrist;
+      } else if (f.upper != null || f.fore != null || rig.arms !== 'ik') {
+        J.elbow = add(j.shoulder, V(g('upper'), L.upper));
+        J.wrist = add(J.elbow, V(g('fore'), L.fore));
+      } else { J.elbow = j.elbow; J.wrist = j.wrist; }
+      j.far = J;
+    }
     return j;
   }
 

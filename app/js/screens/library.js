@@ -10,7 +10,7 @@
     { id: 'legs', name: 'רגליים', regions: ['glutes', 'quads', 'hamstrings', 'calves'] },
     { id: 'core', name: 'ליבה', regions: ['abs', 'obliques', 'lower_back'] }
   ];
-  var CHIPS = [{ id: 'fav', name: 'מועדפים', star: true }, { id: 'home', name: 'בית' }, { id: 'gym', name: 'מכון' }]
+  var CHIPS = [{ id: 'fav', name: 'מועדפים', star: true }, { id: 'home', name: 'בית' }, { id: 'gym', name: 'מכון' }, { id: 'gear', name: 'גומיות ומוט' }]
     .concat(MUSCLE_CHIPS, [{ id: 'blocked', name: 'חסומים' }]);
   var on = {};          // צ'יפים פעילים
   var figs = [], io = null;
@@ -40,6 +40,7 @@
     if (on.fav && !WA.data.isFav(ex.id)) return false;
     if (on.blocked && !WA.data.isBlocked(ex.id)) return false;
     if ((on.home || on.gym) && !ex.location.some(function (l) { return on[l]; })) return false;
+    if (on.gear && !ex.gear) return false;
     var mchips = MUSCLE_CHIPS.filter(function (c) { return on[c.id]; });
     if (mchips.length) {
       var regs = ex.muscles.primary.concat(ex.muscles.secondary);
@@ -84,18 +85,25 @@
     $('l-shown').textContent = list.length ? 'מוצגים ' + list.length + '. לחיצה על תרגיל פותחת את הדף שלו.' : '';
     $('l-list').innerHTML = list.length ? list.map(row).join('') : '<li class="empty">לא נמצאו תרגילים. נסה לשנות את החיפוש או את הסינון.</li>';
 
+    // הדמות נבנית רק כשהשורה מגיעה למסך, כדי ש-100 תרגילים לא יאטו את פתיחת הספרייה.
+    function make(svg) {
+      var ex = WA.byId(svg.dataset.thumb);
+      var f = WA.figure(svg, ex, { autoplay: false, lite: true });
+      if (!ex.poses) svg.classList.add('still');
+      svg._fig = f;
+      figs.push(f);
+      return f;
+    }
     io = 'IntersectionObserver' in window ? new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
-        var f = en.target._fig;
-        if (!f || ui.reduced) return;
+        var svg = en.target, f = svg._fig;
+        if (en.isIntersecting && !f) f = make(svg);
+        if (!f || ui.reduced || !WA.byId(svg.dataset.thumb).poses) return;
         if (en.isIntersecting) f.play(); else f.pause();
       });
     }) : null;
     document.querySelectorAll('#l-list [data-thumb]').forEach(function (svg) {
-      var f = WA.figure(svg, WA.byId(svg.dataset.thumb), { autoplay: false, lite: true });
-      svg._fig = f;
-      figs.push(f);
-      if (io) io.observe(svg); else if (!ui.reduced) f.play();
+      if (io) io.observe(svg); else { var f = make(svg); if (!ui.reduced) f.play(); }
     });
   }
 
