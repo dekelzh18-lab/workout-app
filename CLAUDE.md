@@ -27,6 +27,7 @@
 
 ## פרסום
 - הקוד בתיקייה `app/`. האנימציה: `rig.js` (שלד ותנוחות), `anatomy.js` (צורות השרירים לכל מבט), `figure.js` (ציור).
+- כתובת: https://dekelzh18-lab.github.io/workout-app/ · repo: github.com/dekelzh18-lab/workout-app (ציבורי).
 - אפליקציית ווב (PWA) שמתארחת ב-GitHub Pages, ונכנסים אליה מהדפדפן באייפון ובמחשב. התיקייה `projects/workout-app/` היא git repo. כל push ל-`main` מפרסם את `app/` דרך `.github/workflows/pages.yml`.
 - **בכל פרסום מעלים את `VERSION` ב-`app/sw.js`** (v2 → v3 …). בלי זה, הדפדפן ימשיך להציג את הגרסה מהמטמון. קובץ JS חדש צריך להיכנס גם לרשימה `SHELL` ב-`sw.js`.
 - לפני push לבקש אישור ממני, כי זה פרסום החוצה. ה-repo ציבורי, ולכן לא מכניסים לקוד, לקומיטים או ל-SPEC מייל או פרטים אישיים. הקומיטים יוצאים מכתובת ה-noreply של GitHub.
@@ -35,6 +36,8 @@
 - מוקאפ המסכים (לפני פיתוח שלב ב'): Artifact slug `e52cb38a-7bbb-4210-8ce3-40393be8ae14`, https://claude.ai/artifact/VJNNw9V2LLdtkBFR1fKNTD. המסכים ב-`mockup/src/` (מסך = קובץ), והספרייה נוצרת מ-`mockup/gen_library.py`. בונים עם `python3 mockup/build.py`, שמייצר את `mockup/index.html`. מפרסמים עותק מתיקיית ה-scratchpad, כי publish_files לא מקבל את הנתיב עם הרווח.
 
 ## ענן (Firebase)
+- פרויקט Firebase: `workout-app-5821d` (Spark, Firestore ב-me-west1). דומיינים מאושרים להתחברות: localhost ו-dekelzh18-lab.github.io.
+- push: ה-remote כולל את שם המשתמש, והטוקן (fine-grained, ל-repo הזה, Contents + Workflows, 90 יום) שמור ב-Keychain. כשהוא פג, המשתמש יוצר חדש ומריץ push בטרמינל בעצמו. אין `gh`, ו-Homebrew לא ניתן לכתיבה.
 - `app/js/cloud.js` (מודול) טוען את Firebase SDK מה-CDN בגרסה קבועה (13.5.1), בלי npm ובלי build. ההגדרות ב-`app/js/firebase-config.js`, וזה בסדר שהן ציבוריות.
 - הנתונים: `users/{uid}/kv/{key}` = `{ json, updated }`. הערך נשמר כמחרוזת JSON, כדי ש-Firestore לא יגביל את המבנה (למשל מערכים בתוך מערכים).
 - שאר הקוד ניגש רק דרך `WA.store.get/set/all/watch` (`app/js/storage.js`). `set` מתממש מיד (עותק מקומי), ו-`synced` מתממש כשהשרת אישר.
