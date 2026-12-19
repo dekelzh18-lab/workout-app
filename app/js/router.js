@@ -14,13 +14,15 @@
     preview: { el: 'v-preview', tab: 'home', flow: true },
     pick: { el: 'v-pick', tab: 'home', flow: true },
     active: { el: 'v-active', tab: 'home', flow: true },
-    done: { el: 'v-done', tab: 'home', flow: true }
+    done: { el: 'v-done', tab: 'home', flow: true },
+    workout: { el: 'v-workout', tab: 'history' }
   };
   var current = null, checksReady = false;
 
   function parse() {
     var h = location.hash.slice(1);
     if (h.indexOf('ex-') === 0) return { name: 'exercise', arg: h.slice(3) };
+    if (h.indexOf('w-') === 0) return { name: 'workout', arg: h.slice(2) };
     return { name: ROUTES[h] ? h : 'home' };
   }
 

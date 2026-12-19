@@ -69,14 +69,14 @@
       </button>
       <section aria-label="אימונים אחרונים">
         <div class="spread"><h2 class="h2">אימונים אחרונים</h2><a href="#history" class="link">לכל ההיסטוריה</a></div>
-        <p class="empty">עוד אין אימונים. אחרי האימון הראשון הוא יופיע כאן.</p>
+        <div id="h-recent" class="stack-s"><p class="empty">עוד אין אימונים. אחרי האימון הראשון הוא יופיע כאן.</p></div>
       </section>
       <section class="card-g" aria-label="סיכום החודש">
         <h2 id="h-month" class="h3"></h2>
         <div class="stats3">
-          <div><b>0</b><span>אימונים</span></div>
-          <div><b>0</b><span>דקות</span></div>
-          <div><b>0 / 0</b><span>בית / מכון</span></div>
+          <div><b id="h-m-n">0</b><span>אימונים</span></div>
+          <div><b id="h-m-min">0</b><span>דקות</span></div>
+          <div><b id="h-m-loc">0 / 0</b><span>בית / מכון</span></div>
         </div>
       </section>
     </div>
@@ -118,6 +118,10 @@
         <div id="su-quick" class="wrap-row"></div>
         <div id="su-cats" class="stack"></div>
       </section>
+      <details id="su-map-d" class="mapd">
+        <summary>מפת הגוף: כמה זמן עבר מאז שכל שריר עבד</summary>
+        <div id="su-map"></div>
+      </details>
       <div class="dock"><button type="button" id="su-go" class="cta">צור אימון</button></div>
     </div>
   </section>
@@ -206,10 +210,44 @@
 
   <!-- היסטוריה -->
   <section id="v-history" class="view" hidden>
-    <header class="hero"><h1>היסטוריה</h1><p class="hero-sub">0 אימונים ב-30 הימים האחרונים</p></header>
+    <header class="hero"><h1>היסטוריה</h1><p id="hi-sub" class="hero-sub">0 אימונים ב-30 הימים האחרונים</p></header>
     <div class="page">
-      <p class="empty">כאן יופיעו מפת השרירים של 30 הימים האחרונים, השוואה לחודש הקודם ורשימת האימונים לפי חודש. ההיסטוריה תתמלא אחרי האימון הראשון.</p>
-      <a href="#library" class="btn ghost wide">בינתיים: לספריית התרגילים</a>
+      <div id="hi-empty" class="stack">
+        <p class="empty">כאן יופיעו מפת השרירים של 30 הימים האחרונים, השוואה לחודש הקודם ורשימת האימונים לפי חודש. ההיסטוריה תתמלא אחרי האימון הראשון.</p>
+        <a href="#setup" class="btn wide">לאימון הראשון</a>
+      </div>
+      <div id="hi-full" class="stack" hidden>
+        <section class="card-w">
+          <div class="spread"><h2 class="h3">מה עבד ב-30 יום</h2><span id="hi-range" class="muted sm"></span></div>
+          <div id="hi-map"></div>
+          <p id="hi-least" class="sm ink2"></p>
+        </section>
+        <section class="card-g">
+          <div class="spread"><h2 id="hi-month" class="h3"></h2><span id="hi-vs" class="muted sm"></span></div>
+          <div id="hi-stats" class="stats3"></div>
+        </section>
+        <div id="hi-list" class="stack-s"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- פרטי אימון -->
+  <section id="v-workout" class="view" hidden>
+    <header class="hero wd-top">
+      <a href="#history" class="iconbtn" aria-label="חזרה להיסטוריה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+      <p id="wd-date" class="hero-sub"></p>
+      <h1 id="wd-name"></h1>
+      <div id="wd-chips" class="wd-chips"></div>
+    </header>
+    <div class="page">
+      <section class="card-w"><h2 class="h3">מה עבד</h2><div id="wd-map"></div></section>
+      <section class="stack">
+        <div class="spread"><h2 id="wd-n" class="h3"></h2><span id="wd-rule" class="muted sm"></span></div>
+        <ul id="wd-list" class="lib"></ul>
+      </section>
+      <button type="button" id="wd-again" class="cta">חזור על האימון</button>
+      <p class="center muted sm">אותם תרגילים, ברמת הקושי של היום</p>
+      <button type="button" id="wd-del" class="linkbtn danger-link">מחק אימון</button>
     </div>
   </section>
 
@@ -390,6 +428,7 @@
 <script src="js/cue.js"></script>
 <script src="js/builder.js"></script>
 <script src="js/workouts.js"></script>
+<script src="js/bodymap.js"></script>
 <script src="js/diagnostics.js"></script>
 <script src="js/pwa.js"></script>
 <script src="js/screens/welcome.js"></script>
@@ -401,6 +440,8 @@
 <script src="js/screens/preview.js"></script>
 <script src="js/screens/active.js"></script>
 <script src="js/screens/done.js"></script>
+<script src="js/screens/history.js"></script>
+<script src="js/screens/workout.js"></script>
 <script src="js/router.js"></script>
 <script type="module" src="js/cloud.js"></script>
 </body>

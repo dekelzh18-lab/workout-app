@@ -61,6 +61,26 @@ window.WA = window.WA || {};
         figs = [];
       };
     },
+    RATE: { easy: 'קל', ok: 'בסדר', hard: 'קשה' },
+    DAYS: ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'],
+    // שורת אימון ברשימה (בית והיסטוריה): תאריך, שם, פרטים, ושורה שלישית של תרגילים או שרירים.
+    wRow: function (w, third) {
+      var d = new Date(w.start), done = WA.workouts.doneEx(w);
+      var meta = [ui.LOC[w.loc], w.minutes + ' דק׳', done.length + ' תרגילים'];
+      if (w.rating) meta.push(ui.RATE[w.rating]);
+      var line;
+      if (third === 'muscles') {
+        line = WA.builder.label(WA.builder.TARGETS.filter(function (t) {
+          return done.some(function (e) { return WA.builder.weights(WA.byId(e.id))[t.id] >= 1; });
+        }).map(function (t) { return t.id; }), true);
+      } else {
+        var names = done.map(function (e) { return WA.byId(e.id).name; });
+        line = names.slice(0, 3).join(', ') + (names.length > 3 ? ' ועוד ' + (names.length - 3) : '');
+      }
+      return '<a class="wrow" href="#w-' + w.id + '"><span class="wdate"><b>' + d.getDate() + '</b><span>' + ui.DAYS[d.getDay()] + '</span></span>' +
+        '<span class="lib-t"><b>' + ui.esc(WA.builder.label(w.targets)) + '</b><span class="meta">' + meta.join(' · ') + '</span>' +
+        '<span class="meta">' + ui.esc(line) + '</span></span></a>';
+    },
     // "40 שנ'" / "1:30"
     secs: function (s) { return s === 60 ? 'דקה' : s < 120 ? s + ' שנ׳' : Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + ' דק׳'; },
     clock: function (s) { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); },

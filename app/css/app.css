@@ -189,6 +189,31 @@ body.flow #app{padding-bottom:0}
 .resume{flex-direction:row;align-items:center;flex-wrap:wrap;border:2px solid var(--blue)}
 .ok{color:var(--ok);font-weight:500}
 
+/* מעקב (ב4): מפת גוף, שורות אימון, השוואה, פרטי אימון */
+.bmap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.bmap figure{margin:0;background:var(--blue);border-radius:14px;padding:6px 0 4px;display:flex;flex-direction:column;align-items:center}
+.bmap svg{width:100%;height:210px;display:block}
+.bmap figcaption{font-size:12px;color:rgb(255 255 255 / .85)}
+.bmap-legend{margin-top:8px}
+.tag.p0{background:var(--card);color:var(--muted)}
+.wrow{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:16px;border:1.5px solid var(--line);text-decoration:none;color:var(--ink)}
+.wdate{flex:none;width:52px;height:56px;border-radius:12px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.wdate b{font-size:22px;font-weight:800}
+.wdate span{font-size:12px;color:var(--muted)}
+.wmonth{margin-top:8px}
+.delta{font-size:13px;color:var(--muted);font-weight:500}
+.delta.up{color:var(--ok)}
+.delta.down{color:var(--bad)}
+.wd-top{display:flex;flex-direction:column;gap:4px;padding-top:calc(8px + env(safe-area-inset-top))}
+.wd-top > *{width:100%}
+.wd-top .iconbtn{width:44px;margin-inline-start:-12px;margin-inline-end:auto}
+.wd-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.wd-chips span{font-size:13px;padding:4px 10px;border-radius:12px;background:rgb(255 255 255 / .16)}
+.danger-link{color:var(--bad);align-self:center}
+.mapd{border:1.5px solid var(--line);border-radius:16px;padding:4px 12px}
+.mapd summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:15px;font-weight:500;color:var(--blue)}
+.mapd[open]{padding-bottom:12px}
+
 /* אימון פעיל */
 .a-top{background:var(--blue);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 10px;display:flex;flex-direction:column;gap:8px}
 .a-top > *{width:100%;max-width:688px;margin-inline:auto}

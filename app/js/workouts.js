@@ -14,6 +14,9 @@ window.WA = window.WA || {};
     return out;
   }
 
+  var listeners = [];
+  function changed() { listeners.forEach(function (cb) { cb(); }); }
+
   WA.onUser(function () { cache = {}; weights = null; });
 
   // טוען את החודשים האחרונים (ברירת מחדל 3). מחזיר רשימה אחת מהחדש לישן.
@@ -33,8 +36,82 @@ window.WA = window.WA || {};
       var list = (v && v.list) || [];
       list = list.filter(function (x) { return x.id !== w.id; }).concat([w]);
       cache[k] = list;
-      return WA.store.set(k, { list: list });
+      var r = WA.store.set(k, { list: list });
+      changed();
+      return r;
     });
+  }
+
+  function remove(w) {
+    var k = monthKey(new Date(w.start));
+    return WA.store.get(k).then(function (v) {
+      var list = ((v && v.list) || []).filter(function (x) { return x.id !== w.id; });
+      cache[k] = list;
+      var r = WA.store.set(k, { list: list });
+      changed();
+      return r;
+    });
+  }
+
+  // מוצא אימון לפי id ("w" + זמן ההתחלה), בחודש שלו.
+  function find(id) {
+    var t = +String(id).slice(1), k = monthKey(new Date(t));
+    var hit = function (list) { return list.filter(function (w) { return w.id === id; })[0] || null; };
+    if (cache[k]) return Promise.resolve(hit(cache[k]));
+    return WA.store.get(k).then(function (v) { cache[k] = (v && v.list) || []; return hit(cache[k]); });
+  }
+
+  // התרגילים שבוצעו (לפחות סבב או סט אחד), עם התרגיל עצמו.
+  function doneEx(w) {
+    return w.exercises.filter(function (e) { return e.done && WA.byId(e.id); });
+  }
+
+  // כמה אימונים עבדו כל אזור (ראשי או משני) מאז from.
+  function regionCounts(list, from) {
+    var out = {};
+    list.forEach(function (w) {
+      if (w.start < from) return;
+      var hit = {};
+      doneEx(w).forEach(function (e) {
+        var m = WA.byId(e.id).muscles;
+        m.primary.concat(m.secondary).forEach(function (r) { hit[r] = 1; });
+      });
+      Object.keys(hit).forEach(function (r) { out[r] = (out[r] || 0) + 1; });
+    });
+    return out;
+  }
+
+  // ימים מאז שכל אזור עבד (ראשי או משני).
+  function regionDays(list) {
+    var out = {}, today = new Date(); today.setHours(0, 0, 0, 0);
+    list.forEach(function (w) {
+      var d = new Date(w.start); d.setHours(0, 0, 0, 0);
+      var days = Math.round((today - d) / 864e5);
+      doneEx(w).forEach(function (e) {
+        var m = WA.byId(e.id).muscles;
+        m.primary.concat(m.secondary).forEach(function (r) { if (out[r] == null || days < out[r]) out[r] = days; });
+      });
+    });
+    return out;
+  }
+
+  // סטטיסטיקה בטווח [from, to): אימונים, דקות, בית, מכון.
+  function stats(list, from, to) {
+    var s = { n: 0, min: 0, home: 0, gym: 0 };
+    list.forEach(function (w) {
+      if (w.start < from || w.start >= to) return;
+      s.n++; s.min += w.minutes || 0; s[w.loc]++;
+    });
+    return s;
+  }
+  // החודש עד עכשיו, והחודש הקודם עד אותו יום (בחודש קצר יותר: עד סופו).
+  function monthCompare(list, now) {
+    now = now || new Date();
+    var start = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+    var pStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    var pLen = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+    var pEnd = new Date(pStart.getFullYear(), pStart.getMonth(), Math.min(now.getDate(), pLen) + 1).getTime();
+    return { cur: stats(list, start, Infinity), prev: stats(list, pStart.getTime(), pEnd), prevMonth: pStart.getMonth() };
   }
 
   // כמה ימים עברו מאז שכל שריר יעד עבד ברמת ראשי או משני (null = לא עבד בחודשים שנטענו).
@@ -61,7 +138,9 @@ window.WA = window.WA || {};
   }
 
   WA.workouts = {
-    recent: recent, save: save, daysSince: daysSince, thisWeek: thisWeek,
+    recent: recent, save: save, remove: remove, find: find, daysSince: daysSince, thisWeek: thisWeek,
+    doneEx: doneEx, regionCounts: regionCounts, regionDays: regionDays, stats: stats, monthCompare: monthCompare,
+    onChange: function (cb) { listeners.push(cb); },
     // משקל אחרון לכל תרגיל במכון (ק"ג).
     weights: function () {
       if (weights) return Promise.resolve(weights);

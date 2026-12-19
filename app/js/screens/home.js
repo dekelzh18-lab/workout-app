@@ -1,5 +1,5 @@
 // בית: ביצוע שבועי, "התחל אימון", אימונים אחרונים וסיכום החודש.
-// הנתונים האמיתיים (שבוע, אחרונים, חודש) מגיעים בשלב ב4. מ-ב3: "התחל אימון" והמשך אימון שבאמצע.
+// הנתונים מגיעים מ-WA.workouts (ב4). גם "התחל אימון" והמשך אימון שבאמצע (ב3).
 (function () {
   var ui = WA.ui;
   var DAYS = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
@@ -30,12 +30,19 @@
     ui.$('h-range').textContent = start.getMonth() === end.getMonth()
       ? '\u2066' + start.getDate() + '–' + end.getDate() + '\u2069 ב' + MONTHS[end.getMonth()]
       : start.getDate() + ' ב' + MONTHS[start.getMonth()] + ' – ' + end.getDate() + ' ב' + MONTHS[end.getMonth()];
-    ui.$('h-days').innerHTML = DAYS.map(function (d, i) {
-      return '<div class="' + (i === now.getDay() ? 'today' : '') + '"><i></i>' + d + '</div>';
-    }).join('');
-    ui.$('h-count-txt').textContent = 'אימונים · 0 דקות';
-    ui.$('h-muscles').textContent = 'עוד לא התאמנת השבוע.';
     ui.$('h-month').textContent = MONTHS[now.getMonth()] + ' עד עכשיו';
+    week([]);
+    WA.workouts.recent(2).then(function (list) {
+      if (ui.$('v-home').hidden) return;
+      week(WA.workouts.thisWeek(list));
+      ui.$('h-recent').innerHTML = list.length
+        ? list.slice(0, 3).map(function (w) { return ui.wRow(w); }).join('')
+        : '<p class="empty">עוד אין אימונים. אחרי האימון הראשון הוא יופיע כאן.</p>';
+      var m = WA.workouts.monthCompare(list).cur;
+      ui.$('h-m-n').textContent = m.n;
+      ui.$('h-m-min').textContent = m.min;
+      ui.$('h-m-loc').textContent = m.home + ' / ' + m.gym;
+    });
 
     // אימון שבאמצע (נשמר במכשיר)
     var s = WA.session.get();
@@ -46,6 +53,24 @@
     }
   }
 
+  // השבוע: מספר אימונים ודקות, הימים שבהם התאמנתי, והשרירים שעבדו (ראשי).
+  function week(list) {
+    var now = new Date(), days = {}, min = 0;
+    list.forEach(function (w) { days[new Date(w.start).getDay()] = 1; min += w.minutes || 0; });
+    ui.$('h-days').innerHTML = DAYS.map(function (d, i) {
+      var cls = [i === now.getDay() ? 'today' : '', days[i] ? 'done' : ''].join(' ');
+      return '<div class="' + cls + '"><i>' + (days[i] ? '✓' : '') + '</i>' + d + '</div>';
+    }).join('');
+    ui.$('h-count').textContent = list.length;
+    ui.$('h-count-txt').textContent = (list.length === 1 ? 'אימון' : 'אימונים') + ' · ' + min + ' דקות';
+    var worked = WA.builder.TARGETS.filter(function (t) {
+      return list.some(function (w) {
+        return WA.workouts.doneEx(w).some(function (e) { return WA.builder.weights(WA.byId(e.id))[t.id] >= 1; });
+      });
+    }).map(function (t) { return t.name; });
+    ui.$('h-muscles').textContent = worked.length ? 'עבדו השבוע: ' + worked.join(', ') : 'עוד לא התאמנת השבוע.';
+  }
+
+  WA.workouts.onChange(function () { if (!ui.$('v-home').hidden) show(); });
   WA.screens.home = { show: show };
-  WA.screens.history = { show: function () {} };
 })();

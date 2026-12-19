@@ -114,6 +114,20 @@
       render();
     }
   });
+  // מפת הגוף: כמה זמן עבר מאז שכל אזור עבד. נבנית רק כשפותחים את החלק.
+  var stopMap = function () {};
+  function drawMap() {
+    stopMap();
+    if (!$('su-map-d').open) return;
+    var d = WA.workouts.regionDays(history), scores = {};
+    Object.keys(WA.regions).forEach(function (r) {
+      var v = d[r];
+      scores[r] = v == null || v >= 10 ? 3 : v >= 6 ? 2 : v >= 3 ? 1 : 0;
+    });
+    stopMap = WA.bodymap($('su-map'), scores, 'stale');
+  }
+  $('su-map-d').addEventListener('toggle', drawMap);
+
   $('su-go').addEventListener('click', function () {
     if (!st.targets.length) return;
     WA.data.saveSetup(st);
@@ -134,9 +148,9 @@
       days = WA.workouts.daysSince(list);
       sugg = B.suggest(days);
       if (!touched) st.targets = sugg.targets.slice();
-      if (!$('v-setup').hidden) render();
+      if (!$('v-setup').hidden) { render(); drawMap(); }
     });
   }
 
-  WA.screens.setup = { show: show };
+  WA.screens.setup = { show: show, hide: function () { stopMap(); } };
 })();

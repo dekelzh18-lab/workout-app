@@ -115,7 +115,7 @@
     plan.items.forEach(function (it, i) {
       s.rec[i].forEach(function (e) {
         if (!e.done && !e.skipped) return;
-        var r = { id: e.id, done: e.done, planned: plan.mode === 'timer' ? plan.rounds : plan.sets };
+        var r = { id: e.id, done: e.done, planned: plan.mode === 'timer' ? plan.rounds : plan.sets, block: it.block };
         if (!e.done) r.skipped = true;
         if (e.kg != null && e.kg !== '' && e.done) r.kg = +e.kg;
         ex.push(r);
@@ -126,7 +126,7 @@
       id: 'w' + s.start, start: s.start, end: end,
       minutes: Math.max(1, Math.round((end - s.start - s.pausedMs) / 60000)),
       loc: plan.loc, len: plan.len, mode: plan.mode, targets: plan.targets,
-      rounds: plan.rounds, sets: plan.sets, exercises: ex, rating: null
+      rounds: plan.rounds, sets: plan.sets, work: plan.work, rest: plan.rest, exercises: ex, rating: null
     };
     stopTimer();
     persist();
