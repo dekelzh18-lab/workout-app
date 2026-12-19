@@ -20,8 +20,8 @@
 - **באתר:** v10, https://dekelzh18-lab.github.io/workout-app/
 
 ## באמצע
-- **ב5, אנימציות למכון:** התוכנית אושרה (19.12.2026). נבנו אביזרים במנוע (`rig.gear`, `rig.cables`, `poly`, ועזרים `bench`/`slab`/`tower`/`mach` ב-anims.js) ו-6 דוגמאות: `bench_press`, `incline_db_press`, `deadlift`, `cable_pushdown`, `lat_pulldown`, `leg_press`. **ממתין לאישור הסגנון שלי.**
-- אחרי האישור: קבוצה 1 (גב, חזה, כתפיים, 18 תרגילים) וקבוצה 2 (ידיים, רגליים, ליבה, 20), כל אחת עם צילום בדיקה ו-commit. אחר כך בדיקה באפליקציה, `VERSION` v11, ושאלה לפני push.
+- **ב5, אנימציות למכון:** התוכנית אושרה (19.12.2026). נבנו אביזרים במנוע (`rig.gear`, `rig.cables`, `poly`, ועזרים `bench`/`slab`/`tower`/`mach` ב-anims.js) ו-6 דוגמאות: `bench_press`, `incline_db_press`, `deadlift`, `cable_pushdown`, `lat_pulldown`, `leg_press`. הסגנון אושר. **קבוצה 1 (גב, חזה, כתפיים, 18) נבנתה ונבדקה.** המנוע למד גם `only` (אביזר ביד אחת), `knob` (ידית), חלקי מכונה במבט מלפנים (`views` על box/poly) ו-`shrug` (הרמת כתפיים).
+- הבא: קבוצה 2 (ידיים, רגליים, ליבה, 20), כל אחת עם צילום בדיקה ו-commit. אחר כך בדיקה באפליקציה, `VERSION` v11, ושאלה לפני push.
 - התוכנית המלאה: `~/.claude/plans/tidy-growing-petal.md` (מחוץ ל-repo), והעיקר כתוב ב-SPEC בסעיף ב5.
 - ה-commit `d8030ce` (מסמכים) עוד לא נדחף. הוא ייצא יחד עם ב5.
 

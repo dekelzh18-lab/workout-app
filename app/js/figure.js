@@ -230,10 +230,12 @@ window.WA = window.WA || {};
     // כבלים: הקו מאחורי הגוף, והגלגלת בנקודת העוגן.
     (ex.rig.cables || []).forEach(function (c) {
       if (view === 'top') return;
-      var from = view === 'side' ? [c.from] : [[-(c.fb || c.from)[0], (c.fb || c.from)[1]], [(c.fb || c.from)[0], (c.fb || c.from)[1]]];
+      // only: כבל ליד אחת (1 הקרובה, 1- הרחוקה). מלפנים, fb הוא אז נקודה אחת בלי שיקוף.
+      var fb = c.fb || c.from;
+      var from = view === 'side' ? [c.from] : c.only ? [fb] : [[-fb[0], fb[1]], [fb[0], fb[1]]];
       from.forEach(function (f, i) {
         if (j) {
-          var to = view === 'side' ? [jointAt(ex, view, j, p, c.to || 'grip', 1)] : [jointAt(ex, view, j, p, c.to || 'grip', i ? 1 : -1)];
+          var to = view === 'side' ? [jointAt(ex, view, j, p, c.to || 'grip', c.only || 1)] : [jointAt(ex, view, j, p, c.to || 'grip', c.only || (i ? 1 : -1))];
           if (view === 'side' && c.both) to.push(jointAt(ex, view, j, p, c.to || 'grip', -1));
           to.forEach(function (t) { s += ln(f, t, 'cable', 1.2); });
         }
@@ -241,17 +243,18 @@ window.WA = window.WA || {};
         pts.push([f[0] - 5, f[1] + 5]);
       });
     });
-    if (view === 'side') s += statics(list, false, pts);
+    s += statics(list, false, pts, view);
     if (j) s += gear(ex, view, j, p, 'back').svg;
     s += '<line class="floor" x1="-400" y1="' + (kind === 'mat' && view === 'side' ? 3 : 0) + '" x2="400" y2="' + (kind === 'mat' && view === 'side' ? 3 : 0) + '"/>';
     return { svg: s, pts: pts };
   }
-  // קופסאות ({ box: [x, y, רוחב, גובה] }) ומצולעים ({ poly: [[x, y], ...] }), רק במבט מהצד.
+  // קופסאות ({ box: [x, y, רוחב, גובה] }) ומצולעים ({ poly: [[x, y], ...] }), במבט מהצד.
+  // views: באילו מבטים לצייר (ברירת מחדל ['side']; מלפנים x הוא המרחק לצד).
   // fg: מצויר מעל הדמות (כרית ירכיים בפולי עליון). cls: מחלקה אחרת במקום prop.
-  function statics(list, fg, pts) {
+  function statics(list, fg, pts, view) {
     var s = '';
     list.forEach(function (k) {
-      if (!!k.fg !== fg) return;
+      if (typeof k !== 'object' || !!k.fg !== fg || (k.views || ['side']).indexOf(view) < 0) return;
       var cls = k.cls || 'prop';
       if (k.box) {
         var b = k.box;
@@ -292,6 +295,7 @@ window.WA = window.WA || {};
       var at = function (s) { var q = jointAt(ex, view, j, p, on, s); return [q[0] + off[0], q[1] + off[1]]; };
       var zOf = function (s) { return g.z || (view === 'back' || s < 0 ? 'back' : 'front'); };
       var put = function (s, svg, ext) {
+        if (g.only && s !== g.only) return;   // only: רק ביד אחת (1 הקרובה, 1- הרחוקה)
         if (!layer || zOf(s) === layer) out.svg += svg;
         ext.forEach(function (q) { out.pts.push(q); });
       };
@@ -300,11 +304,23 @@ window.WA = window.WA || {};
       if (view === 'side') {
         if (g.shape === 'plate') { var c = at(1), r = g.r || 22.5; put(1, circ(c, r, 'plate') + circ(c, r * 0.62, 'plate2') + circ(c, 2.6, 'hub'), box(c, r)); }
         if (g.shape === 'bar') { var cb = at(1); put(1, circ(cb, g.r || 2.6, 'bar'), box(cb, 3)); }
+        if (g.shape === 'knob') { var ck = at(g.only || 1); put(g.only || 1, circ(ck, g.r || 2.6, 'bar'), box(ck, 3)); }
         if (g.shape === 'pad') { var cp = at(1); put(1, circ(cp, g.r || 6, 'pad'), box(cp, g.r || 6)); }
         if (g.shape === 'rect') {
           var a = (g.angle || 0) * Math.PI / 180, P = quad(at(1), [Math.cos(a), Math.sin(a)], (g.w || 40) / 2, (g.h || 5) / 2);
           put(1, poly(P, g.cls || 'prop'), P);
         }
+      }
+      if (view !== 'side' && (g.shape === 'knob' || g.shape === 'rect')) {
+        [-1, 1].forEach(function (s) {
+          if (g.shape === 'knob') put(s, circ(at(s), g.r || 2.6, 'bar'), box(at(s), 3));
+          else {
+            var a2 = (g.angle || 0) * Math.PI / 180, P4 = quad(at(s), [Math.cos(a2), Math.sin(a2)], (g.w || 40) / 2, (g.h || 5) / 2);
+            put(s, poly(P4, g.cls || 'prop'), P4);
+          }
+        });
+      }
+      if (view === 'side') {
         if (g.shape === 'db') [1, -1].forEach(function (s) { put(s, dbell(at(s), fore(s), g, true), box(at(s), 10)); });
       } else {
         if (g.shape === 'plate' || g.shape === 'bar') {
@@ -339,7 +355,7 @@ window.WA = window.WA || {};
   // ידית בקצה הכבל: מצוירת מעל הידיים.
   function handle(ex, view, j, p) {
     var s = bands(ex, view, j, p, false);
-    if (view === 'side') s += statics([].concat(ex.rig.props || []), true, null);
+    s += statics([].concat(ex.rig.props || []), true, null, view);
     s += gear(ex, view, j, p, 'front').svg;
     // מהצד, חתך המוט מצויר מעל כפות הידיים, כך שרואים שהן אוחזות בו.
     if (view === 'side') [].concat(ex.rig.props || []).forEach(function (k) {

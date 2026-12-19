@@ -55,6 +55,7 @@ window.WA = window.WA || {};
       j.ankle = add(j.knee, V(p.shin, L.shin)); j.toe = add(j.ankle, V(p.foot, L.foot));
     }
     j.shoulder = add(j.hip, V(p.torso, L.torso));
+    if (p.shrug) j.shoulder = add(j.shoulder, V(p.torso, p.shrug));   // הרמת כתפיים (שראג)
     j.head = add(j.shoulder, V(p.head == null ? p.torso : p.head, L.neck));
     if (rig.arms === 'ik') {
       var r = ik(j.shoulder, p.wrist, L.upper, L.fore, rig.bend || -1);
