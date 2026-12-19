@@ -227,18 +227,120 @@ window.WA = window.WA || {};
       pts.push([view === 'side' ? b[0] - 4 : -58, b[1] + (view === 'side' ? 4 : 14)]);
     });
     if (j) s += bands(ex, view, j, p, true);
-    if (view === 'side') list.forEach(function (k) {
-      if (!k.box) return;
-      var b = k.box;
-      s += '<rect class="prop" x="' + b[0] + '" y="' + (-(b[1] + b[3])) + '" width="' + b[2] + '" height="' + b[3] + '" rx="' + (k.r == null ? 1.5 : k.r) + '"/>';
-      pts.push([b[0], b[1]], [b[0] + b[2], b[1] + b[3]]);
+    // כבלים: הקו מאחורי הגוף, והגלגלת בנקודת העוגן.
+    (ex.rig.cables || []).forEach(function (c) {
+      if (view === 'top') return;
+      var from = view === 'side' ? [c.from] : [[-(c.fb || c.from)[0], (c.fb || c.from)[1]], [(c.fb || c.from)[0], (c.fb || c.from)[1]]];
+      from.forEach(function (f, i) {
+        if (j) {
+          var to = view === 'side' ? [jointAt(ex, view, j, p, c.to || 'grip', 1)] : [jointAt(ex, view, j, p, c.to || 'grip', i ? 1 : -1)];
+          if (view === 'side' && c.both) to.push(jointAt(ex, view, j, p, c.to || 'grip', -1));
+          to.forEach(function (t) { s += ln(f, t, 'cable', 1.2); });
+        }
+        s += '<circle class="pulley" cx="' + f[0] + '" cy="' + (-f[1]) + '" r="4"/>';
+        pts.push([f[0] - 5, f[1] + 5]);
+      });
     });
+    if (view === 'side') s += statics(list, false, pts);
+    if (j) s += gear(ex, view, j, p, 'back').svg;
     s += '<line class="floor" x1="-400" y1="' + (kind === 'mat' && view === 'side' ? 3 : 0) + '" x2="400" y2="' + (kind === 'mat' && view === 'side' ? 3 : 0) + '"/>';
     return { svg: s, pts: pts };
   }
+  // קופסאות ({ box: [x, y, רוחב, גובה] }) ומצולעים ({ poly: [[x, y], ...] }), רק במבט מהצד.
+  // fg: מצויר מעל הדמות (כרית ירכיים בפולי עליון). cls: מחלקה אחרת במקום prop.
+  function statics(list, fg, pts) {
+    var s = '';
+    list.forEach(function (k) {
+      if (!!k.fg !== fg) return;
+      var cls = k.cls || 'prop';
+      if (k.box) {
+        var b = k.box;
+        s += '<rect class="' + cls + '" x="' + b[0] + '" y="' + (-(b[1] + b[3])) + '" width="' + b[2] + '" height="' + b[3] + '" rx="' + (k.r == null ? 1.5 : k.r) + '"/>';
+        if (pts) pts.push([b[0], b[1]], [b[0] + b[2], b[1] + b[3]]);
+      }
+      if (k.poly) {
+        s += poly(k.poly, cls);
+        if (pts) k.poly.forEach(function (q) { pts.push([q[0], q[1]]); });
+      }
+    });
+    return s;
+  }
+  function poly(P, cls) {
+    return '<polygon class="' + cls + '" points="' + P.map(function (q) { return q[0].toFixed(2) + ',' + (-q[1]).toFixed(2); }).join(' ') + '"/>';
+  }
+  function circ(c, r, cls) {
+    return '<circle class="' + cls + '" cx="' + c[0].toFixed(2) + '" cy="' + (-c[1]).toFixed(2) + '" r="' + r + '"/>';
+  }
+  // מלבן סביב מרכז c: חצי אורך a לאורך הכיוון u, וחצי רוחב b בניצב לו.
+  function quad(c, u, a, b) {
+    var n = [-u[1], u[0]];
+    return [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(function (k) {
+      return [c[0] + u[0] * a * k[0] + n[0] * b * k[1], c[1] + u[1] * a * k[0] + n[1] * b * k[1]];
+    });
+  }
+
+  // אביזרים שזזים עם מפרק: rig.gear = [{ on, shape, r, off, z, grip, half, w, h, angle, cls }].
+  //   on: שם מפרק, או 'grip' (נקודת האחיזה, קצת אחרי שורש כף היד).
+  //   shape: plate (מוט עם צלחות), db (משקולת יד), bar (מוט בלי צלחות), pad (כרית עגולה), rect (מלבן בזווית angle).
+  //   מהצד: מוט נראה כצלחת עגולה, משקולת כעיגול (או בפרופיל כש-grip: 'neutral'). מלפנים ומאחור: מוט אופקי בין הידיים.
+  //   z: 'front' או 'back' (מעל הדמות או מאחוריה). ברירת מחדל: הצד הקרוב מעל, הרחוק מאחור, ובמבט מאחור הכול מאחור.
+  function gear(ex, view, j, p, layer) {
+    var out = { svg: '', pts: [] };
+    if (view === 'top') return out;
+    (ex.rig.gear || []).forEach(function (g) {
+      var on = g.on || 'grip', off = g.off || [0, 0];
+      var at = function (s) { var q = jointAt(ex, view, j, p, on, s); return [q[0] + off[0], q[1] + off[1]]; };
+      var zOf = function (s) { return g.z || (view === 'back' || s < 0 ? 'back' : 'front'); };
+      var put = function (s, svg, ext) {
+        if (!layer || zOf(s) === layer) out.svg += svg;
+        ext.forEach(function (q) { out.pts.push(q); });
+      };
+      var box = function (c, r) { return [[c[0] - r, c[1] - r], [c[0] + r, c[1] + r]]; };
+      var fore = function (s) { return dirOf(jointAt(ex, view, j, p, 'elbow', s), jointAt(ex, view, j, p, 'wrist', s)); };
+      if (view === 'side') {
+        if (g.shape === 'plate') { var c = at(1), r = g.r || 22.5; put(1, circ(c, r, 'plate') + circ(c, r * 0.62, 'plate2') + circ(c, 2.6, 'hub'), box(c, r)); }
+        if (g.shape === 'bar') { var cb = at(1); put(1, circ(cb, g.r || 2.6, 'bar'), box(cb, 3)); }
+        if (g.shape === 'pad') { var cp = at(1); put(1, circ(cp, g.r || 6, 'pad'), box(cp, g.r || 6)); }
+        if (g.shape === 'rect') {
+          var a = (g.angle || 0) * Math.PI / 180, P = quad(at(1), [Math.cos(a), Math.sin(a)], (g.w || 40) / 2, (g.h || 5) / 2);
+          put(1, poly(P, g.cls || 'prop'), P);
+        }
+        if (g.shape === 'db') [1, -1].forEach(function (s) { put(s, dbell(at(s), fore(s), g, true), box(at(s), 10)); });
+      } else {
+        if (g.shape === 'plate' || g.shape === 'bar') {
+          var A = at(-1), B = at(1), mid = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], u = dirOf(A, B), h = g.half || (g.shape === 'plate' ? 66 : 50);
+          var s1 = ln([mid[0] - u[0] * h, mid[1] - u[1] * h], [mid[0] + u[0] * h, mid[1] + u[1] * h], 'barl', 3);
+          var ext = [[mid[0] - h, mid[1]], [mid[0] + h, mid[1]]];
+          if (g.shape === 'plate') [-1, 1].forEach(function (k) {
+            var P2 = quad([mid[0] + u[0] * (h - 10) * k, mid[1] + u[1] * (h - 10) * k], u, 3.5, g.r || 22.5);
+            s1 += poly(P2, 'plate'); ext = ext.concat(P2);
+          });
+          put(1, s1, ext);
+        }
+        if (g.shape === 'db') [-1, 1].forEach(function (s) { put(s, dbell(at(s), fore(s), g, false), box(at(s), 10)); });
+        if (g.shape === 'pad') {
+          var L2 = at(-1), R2 = at(1), r2 = g.r || 6, P3 = [[L2[0] - 6, L2[1] - r2], [R2[0] + 6, R2[1] - r2], [R2[0] + 6, R2[1] + r2], [L2[0] - 6, L2[1] + r2]];
+          put(1, poly(P3, 'pad'), P3);
+        }
+      }
+    });
+    return out;
+  }
+  // משקולת יד: עיגול כשהציר שלה מכוון אל הצופה, או פרופיל (ידית ושתי צלחות) בניצב לאמה.
+  // מהצד, אחיזה רגילה = עיגול, ואחיזה ניטרלית (פטישים) = פרופיל. מלפנים, ההפך.
+  function dbell(c, fore, g, side) {
+    var round = side ? g.grip !== 'neutral' : g.grip === 'neutral';
+    if (round) return circ(c, g.r || 8, 'dbell') + circ(c, 2, 'hub');
+    var u = [-fore[1], fore[0]];
+    return poly(quad(c, u, 7, 1.6), 'dbh') + poly(quad([c[0] + u[0] * 8, c[1] + u[1] * 8], u, 2.6, 7.5), 'dbell') +
+      poly(quad([c[0] - u[0] * 8, c[1] - u[1] * 8], u, 2.6, 7.5), 'dbell');
+  }
+
   // ידית בקצה הכבל: מצוירת מעל הידיים.
   function handle(ex, view, j, p) {
     var s = bands(ex, view, j, p, false);
+    if (view === 'side') s += statics([].concat(ex.rig.props || []), true, null);
+    s += gear(ex, view, j, p, 'front').svg;
     // מהצד, חתך המוט מצויר מעל כפות הידיים, כך שרואים שהן אוחזות בו.
     if (view === 'side') [].concat(ex.rig.props || []).forEach(function (k) {
       if (k.bar) s += '<circle class="bar" cx="' + k.bar[0] + '" cy="' + (-k.bar[1]) + '" r="2.6"/>';
@@ -252,6 +354,10 @@ window.WA = window.WA || {};
   // מיקום מפרק לציור אביזרים: מהצד (הצד הרחוק מוזז קצת), או מלפנים/מאחור (s = 1 או 1-).
   function jointAt(ex, view, j, p, name, s) {
     var src = s < 0 && j.far ? Object.assign({}, j, j.far) : j;
+    if (name === 'grip') {
+      var w = jointAt(ex, view, j, p, 'wrist', s), d = dirOf(jointAt(ex, view, j, p, 'elbow', s), w);
+      return [w[0] + d[0] * L.hand * 0.55, w[1] + d[1] * L.hand * 0.55];
+    }
     if (name === 'foot') {
       var a = jointAt(ex, view, j, p, 'ankle', s), t = jointAt(ex, view, j, p, 'toe', s);
       return [(a[0] + t[0]) / 2, (a[1] + t[1]) / 2];
@@ -295,7 +401,8 @@ window.WA = window.WA || {};
     ex.poses.forEach(function (p, i) {
       var q = ex.poses[(i + 1) % ex.poses.length];
       [0, 0.5].forEach(function (t) {
-        var m = R.mix(p, q, t), F = frames(ex, m, view).F;
+        var m = R.mix(p, q, t), fr = frames(ex, m, view), F = fr.F;
+        gear(ex, view, fr.j, m, null).pts.forEach(function (g) { xs.push(g[0]); ys.push(g[1]); });
         list.forEach(function (it) {
           if (it.kind !== 'base' && it.kind !== 'face' && it.kind !== 'shoe' && it.kind !== 'sole' && it.kind !== 'hair') return;
           it.pts.forEach(function (pt) { var P = map(F[it.key], pt[0], pt[1], it.m); xs.push(P[0]); ys.push(-P[1]); });

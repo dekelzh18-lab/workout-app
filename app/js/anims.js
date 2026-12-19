@@ -490,6 +490,79 @@ window.WA = window.WA || {};
     ]
   };
 
+  // ---- מכון ----
+  // אביזרים שזזים עם הדמות: rig.gear (מוט, משקולות, כריות, משטח), כבלים: rig.cables (ראה figure.js).
+  var M = { cls: 'mach' };   // חלקי מכונה: קצת יותר בולטים מרהיטים
+  function mach(o) { return Object.assign({}, M, o); }
+  // ספסל שטוח במבט מהצד: כרית מ-x0 עד x1 בגובה top, ושתי רגליים.
+  function bench(x0, x1, top) {
+    return [mach({ box: [x0, top - 6, x1 - x0, 6], r: 2 }), mach({ box: [x0 + 8, 0, 4, top - 6], r: 0 }), mach({ box: [x1 - 12, 0, 4, top - 6], r: 0 }),
+      mach({ box: [x0 + 2, 0, 16, 3] }), mach({ box: [x1 - 18, 0, 16, 3] })];
+  }
+  // כרית בזווית: מתחילה ב-p0, באורך len ובזווית ang. thick: עובי, לצד הנגדי לדמות (side = 1 או 1-).
+  function slab(p0, ang, len, thick, side) {
+    var a = ang * Math.PI / 180, u = [Math.cos(a), Math.sin(a)], n = [u[1] * side, -u[0] * side];
+    var p1 = [p0[0] + u[0] * len, p0[1] + u[1] * len];
+    return mach({ poly: [p0, p1, [p1[0] + n[0] * thick, p1[1] + n[1] * thick], [p0[0] + n[0] * thick, p0[1] + n[1] * thick]] });
+  }
+  // עמוד כבלים: עמוד ב-x בגובה h, וזרוע קצרה שמחזיקה גלגלת בגובה y (בצד של הדמות, dir = 1- שמאלה).
+  function tower(x, h, y, dir) {
+    var arm = dir < 0 ? [x - 12, y - 2, 12, 4] : [x + 9, y - 2, 12, 4];
+    return [mach({ box: [x, 0, 9, h], r: 1 }), mach({ box: arm, r: 1 }), mach({ box: [x - 6, 0, 21, 4] })];
+  }
+
+  A.bench_press = {
+    rig: { anchor: 'hip', at: [0, 53], arms: 'ik', bend: -1, views: ['side'], hand: 'fist',
+      props: ['floor'].concat(bench(-92, 20, 44)), gear: [{ shape: 'plate' }] },
+    poses: [
+      { thigh: 0, shin: -103, foot: -30, torso: 180, head: 180, wrist: [-50, 113], hold: 0.3, move: 1.8 },
+      { thigh: 0, shin: -103, foot: -30, torso: 180, head: 180, wrist: [-44, 75], hold: 0.2, move: 1.2 }
+    ]
+  };
+  A.incline_db_press = {
+    rig: { anchor: 'hip', at: [0, 52], arms: 'ik', bend: -1, views: ['side'], hand: 'fist', gear: [{ shape: 'db' }],
+      props: ['floor', slab([-6, 44], 140, 64, 6, 1), mach({ box: [-8, 38, 36, 6], r: 2 }), mach({ box: [-38, 0, 5, 64], r: 0 }),
+        mach({ box: [10, 0, 5, 38], r: 0 }), mach({ box: [-46, 0, 72, 3] })] },
+    poses: [
+      { thigh: -3, shin: -112, foot: -20, torso: 140, head: 145, wrist: [-38, 148], hold: 0.3, move: 1.8 },
+      { thigh: -3, shin: -112, foot: -20, torso: 140, head: 145, wrist: [-26, 104], hold: 0.2, move: 1.2 }
+    ]
+  };
+  A.deadlift = {
+    rig: { anchor: 'ankle', at: [0, 8], arms: 'ik', bend: -1, views: ['side', 'back'], props: 'floor', hand: 'fist',
+      lat: { shoulder: 20, elbow: 22, wrist: 23, hip: 10, knee: 12, ankle: 12, toe: 14 }, gear: [{ shape: 'plate' }] },
+    poses: [
+      { foot: -30, shin: -115, thigh: -22, torso: 24, head: 45, wrist: [24, 27], hold: 0.4, move: 2.0 },
+      { foot: -30, shin: -90, thigh: -90, torso: 92, head: 90, wrist: [3, 93], hold: 0.4, move: 1.8 }
+    ]
+  };
+  A.cable_pushdown = {
+    rig: { anchor: 'ankle', at: [0, 8], arms: 'fk', views: ['side'], hand: 'fist', props: ['floor'].concat(tower(58, 215, 196, -1)),
+      cables: [{ from: [50, 196] }], gear: [{ shape: 'bar', r: 2.2 }] },
+    poses: A.band_pushdown.poses
+  };
+  A.lat_pulldown = {
+    rig: { anchor: 'hip', at: [0, 54], arms: 'ik', bend: -1, views: ['side'], hand: 'fist', cables: [{ from: [6, 232] }], gear: [{ shape: 'bar' }],
+      props: ['floor', mach({ box: [-22, 40, 42, 6], r: 2 }), mach({ box: [-4, 0, 6, 40], r: 0 }), mach({ box: [-50, 0, 9, 240], r: 1 }),
+        mach({ box: [-50, 234, 62, 6], r: 1 }), mach({ box: [-60, 0, 30, 4] }), mach({ box: [22, 30, 5, 34], r: 0 }),
+        { box: [26, 63, 20, 8], r: 4, cls: 'pad', fg: true }] },
+    poses: [
+      { thigh: 0, shin: -95, foot: -30, torso: 100, head: 95, wrist: [2, 168], hold: 0.3, move: 1.4 },
+      { thigh: 0, shin: -95, foot: -30, torso: 106, head: 98, wrist: [2, 114], hold: 0.4, move: 1.8 }
+    ]
+  };
+  A.leg_press = {
+    rig: { anchor: 'hip', at: [0, 50], arms: 'fk', views: ['side'], hand: 'fist',
+      gear: [{ on: 'ankle', shape: 'rect', off: [-1.4, 7.9], angle: 130, w: 46, h: 5, cls: 'pad', z: 'back' }],
+      props: ['floor', slab([-5, 41.3], 150, 70, 7, 1), mach({ box: [-10, 33, 24, 6], r: 2 }), mach({ box: [-80, 0, 200, 5] }),
+        mach({ box: [-44, 0, 6, 58], r: 0 }), mach({ box: [0, 0, 6, 34], r: 0 }),
+        mach({ poly: [[17.5, 42.6], [94.1, 106.9], [91.5, 110], [14.9, 45.7]] }), mach({ box: [16, 0, 5, 44], r: 0 })] },
+    poses: [
+      { thigh: 40, shin: 40, foot: 130, torso: 150, head: 140, upper: -70, fore: -20, hold: 0.3, move: 1.8 },
+      { thigh: 85, shin: -3, foot: 130, torso: 150, head: 140, upper: -70, fore: -20, hold: 0.2, move: 1.4 }
+    ]
+  };
+
   WA.anims = A;
 
   // דמות עומדת עם הידיים לצד הגוף (מסך הכניסה, ותרגילים שעוד אין להם אנימציה).

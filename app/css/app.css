@@ -325,6 +325,14 @@ body.flow #app{padding-bottom:0}
 .bar{fill:#d9dde6;stroke:#1d1d1f;stroke-width:.8}
 .barl{stroke:#d9dde6;stroke-linecap:round}
 .handle{stroke:#1d1d1f;stroke-linecap:round}
+.plate{fill:#3b404c;stroke:#d9dde6;stroke-width:1}
+.plate2{fill:none;stroke:#d9dde6;stroke-width:.6;opacity:.6}
+.hub{fill:#d9dde6}
+.dbell{fill:#4a505c;stroke:#d9dde6;stroke-width:.8}
+.dbh{fill:#d9dde6}
+.pad{fill:#5b6170;stroke:#d9dde6;stroke-width:.8}
+.pulley{fill:#3b404c;stroke:#d9dde6;stroke-width:1.2}
+.mach{fill:rgb(255 255 255 / .32)}
 
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 
