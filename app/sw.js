@@ -1,6 +1,6 @@
 // Service worker: שומר את קבצי האפליקציה במטמון כדי שתעבוד גם בלי אינטרנט.
 // בכל פרסום של גרסה חדשה מעלים את VERSION. האפליקציה תציע להתעדכן.
-var VERSION = 'v10';
+var VERSION = 'v11';
 var CACHE = 'wa-' + VERSION;
 var SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
