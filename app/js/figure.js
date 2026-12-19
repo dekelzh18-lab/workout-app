@@ -292,7 +292,16 @@ window.WA = window.WA || {};
     if (view === 'top') return out;
     (ex.rig.gear || []).forEach(function (g) {
       var on = g.on || 'grip', off = g.off || [0, 0];
-      var at = function (s) { var q = jointAt(ex, view, j, p, on, s); return [q[0] + off[0], q[1] + off[1]]; };
+      // off: הזזה קבועה (מלפנים ומאחור x משתקף לכל צד). rel: [לאורך, לרוחב] ביחס לכיוון המקטע from→on (כרית על השוק).
+      var at = function (s) {
+        var q = jointAt(ex, view, j, p, on, s), mx = view === 'side' ? 1 : s;
+        q = [q[0] + off[0] * mx, q[1] + off[1]];
+        if (g.rel && g.from) {
+          var d = dirOf(jointAt(ex, view, j, p, g.from, s), jointAt(ex, view, j, p, on, s));
+          q = [q[0] + d[0] * g.rel[0] - d[1] * g.rel[1], q[1] + d[1] * g.rel[0] + d[0] * g.rel[1]];
+        }
+        return q;
+      };
       var zOf = function (s) { return g.z || (view === 'back' || s < 0 ? 'back' : 'front'); };
       var put = function (s, svg, ext) {
         if (g.only && s !== g.only) return;   // only: רק ביד אחת (1 הקרובה, 1- הרחוקה)
@@ -345,9 +354,10 @@ window.WA = window.WA || {};
   // משקולת יד: עיגול כשהציר שלה מכוון אל הצופה, או פרופיל (ידית ושתי צלחות) בניצב לאמה.
   // מהצד, אחיזה רגילה = עיגול, ואחיזה ניטרלית (פטישים) = פרופיל. מלפנים, ההפך.
   function dbell(c, fore, g, side) {
-    var round = side ? g.grip !== 'neutral' : g.grip === 'neutral';
+    var round = g.axis == null && (side ? g.grip !== 'neutral' : g.grip === 'neutral');
     if (round) return circ(c, g.r || 8, 'dbell') + circ(c, 2, 'hub');
-    var u = [-fore[1], fore[0]];
+    // axis: זווית קבועה לציר המשקולת (משקולת אנכית בסקוואט גביע).
+    var u = g.axis != null ? [Math.cos(g.axis * Math.PI / 180), Math.sin(g.axis * Math.PI / 180)] : [-fore[1], fore[0]];
     return poly(quad(c, u, 7, 1.6), 'dbh') + poly(quad([c[0] + u[0] * 8, c[1] + u[1] * 8], u, 2.6, 7.5), 'dbell') +
       poly(quad([c[0] - u[0] * 8, c[1] - u[1] * 8], u, 2.6, 7.5), 'dbell');
   }

@@ -712,6 +712,164 @@ window.WA = window.WA || {};
     ]
   };
 
+  // ---- מכון, קבוצה 2: ידיים, רגליים, ליבה ----
+  var CURL_LAT = A.band_curl.rig.lat;
+  A.db_curl = {
+    rig: { anchor: 'ankle', at: [0, 8], arms: 'fk', views: ['side', 'front'], props: 'floor', hand: 'fist', lat: CURL_LAT, gear: [{ shape: 'db' }] },
+    poses: A.band_curl.poses
+  };
+  A.hammer_curl = {
+    rig: Object.assign({}, A.db_curl.rig, { lat: Object.assign({}, CURL_LAT, { wrist: 21 }), gear: [{ shape: 'db', grip: 'neutral' }] }),
+    poses: A.band_curl.poses
+  };
+  A.barbell_curl = {
+    rig: Object.assign({}, A.db_curl.rig, { gear: [{ shape: 'plate' }] }),
+    poses: A.band_curl.poses
+  };
+  A.preacher_curl = {
+    rig: { anchor: 'hip', at: [0, 54], arms: 'fk', views: ['side'], hand: 'fist', gear: [{ shape: 'bar' }],
+      props: ['floor'].concat(SEAT, [slab([1, 93], -45, 40, 13, 1), mach({ box: [24, 0, 6, 80], r: 0 }), mach({ box: [14, 0, 26, 4] })]) },
+    poses: [
+      seated({ torso: 85, head: 80, upper: -45, fore: -38, hold: 0.3, move: 1.6 }),
+      seated({ torso: 85, head: 80, upper: -45, fore: 85, hold: 0.4, move: 1.8 })
+    ]
+  };
+  A.cable_overhead_ext = {
+    rig: { anchor: 'ankle', at: [0, 8], arms: 'fk', views: ['side'], hand: 'fist', props: ['floor'].concat(tower(-70, 215, 150, 1)),
+      cables: [{ from: [-50, 150] }], gear: [{ shape: 'knob' }] },
+    poses: [
+      { foot: -30, shin: -95, thigh: -80, torso: 78, head: 84, upper: 112, fore: 255,
+        far: { thigh: -100, shin: -100, foot: -45 }, hold: 0.3, move: 1.4 },
+      { foot: -30, shin: -95, thigh: -80, torso: 78, head: 84, upper: 108, fore: 108,
+        far: { thigh: -100, shin: -100, foot: -45 }, hold: 0.4, move: 1.8 }
+    ]
+  };
+  A.skull_crusher = {
+    rig: Object.assign({}, A.bench_press.rig, { arms: 'fk', gear: [{ shape: 'plate', r: 18 }] }),
+    poses: [
+      { thigh: 0, shin: -103, foot: -30, torso: 180, head: 180, upper: 95, fore: 92, hold: 0.3, move: 1.8 },
+      { thigh: 0, shin: -103, foot: -30, torso: 180, head: 180, upper: 95, fore: 200, hold: 0.2, move: 1.4 }
+    ]
+  };
+  var LEG_SEAT = [mach({ box: [-24, 40, 58, 6], r: 2 }), mach({ box: [-4, 0, 6, 40], r: 0 }), mach({ box: [-26, 0, 80, 4] }), mach({ box: [44, 0, 7, 56], r: 0 })];
+  A.leg_extension = {
+    rig: { anchor: 'hip', at: [0, 54], arms: 'fk', views: ['side'], hand: 'fist', props: ['floor'].concat(LEG_SEAT, [backrest(-11, 100)]),
+      gear: [{ on: 'ankle', from: 'knee', rel: [-4, 8], shape: 'pad', r: 6, z: 'front' }] },
+    poses: [
+      seated({ torso: 100, head: 95, thigh: 0, shin: -95, foot: -10, upper: -100, fore: -30, hold: 0.3, move: 1.4 }),
+      seated({ torso: 100, head: 95, thigh: 0, shin: -2, foot: 80, upper: -100, fore: -30, hold: 0.5, move: 1.8 })
+    ]
+  };
+  A.leg_curl = {
+    rig: { anchor: 'hip', at: [0, 54], arms: 'fk', views: ['side'], hand: 'fist',
+      props: ['floor'].concat(LEG_SEAT, [backrest(-11, 104), { box: [18, 64, 26, 8], r: 4, cls: 'pad', fg: true }]),
+      gear: [{ on: 'ankle', from: 'knee', rel: [-3, -8], shape: 'pad', r: 6, z: 'back' }] },
+    poses: [
+      seated({ torso: 104, head: 98, thigh: 2, shin: 0, foot: 80, upper: -95, fore: -20, hold: 0.3, move: 1.4 }),
+      seated({ torso: 104, head: 98, thigh: 2, shin: -112, foot: -40, upper: -95, fore: -20, hold: 0.5, move: 1.8 })
+    ]
+  };
+  A.hip_abduction = {
+    rig: { anchor: 'hip', at: [0, 54], arms: 'fk', views: ['front'], hand: 'fist', lat: { shoulder: 20, elbow: 26, wrist: 28, hip: 10, knee: 13, ankle: 13, toe: 15 },
+      gear: [{ on: 'knee', shape: 'rect', angle: 90, w: 20, h: 7, off: [8, 0], cls: 'pad', z: 'front' }],
+      props: ['floor', mach({ box: [-24, 50, 48, 80], r: 3, views: ['front'] })].concat(fbSeat(['front'])) },
+    poses: [
+      seated({ torso: 90, head: 90, shin: -90, upper: -88, fore: -60, lat: { knee: 14, ankle: 14, toe: 16 }, hold: 0.3, move: 1.4 }),
+      seated({ torso: 90, head: 90, shin: -90, upper: -88, fore: -60, lat: { knee: 38, ankle: 32, toe: 34 }, hold: 0.5, move: 1.6 })
+    ]
+  };
+  A.goblet_squat = {
+    rig: { anchor: 'ankle', at: [0, 8], arms: 'fk', views: ['side', 'front'], props: 'floor', hand: 'fist',
+      lat: { shoulder: 20, elbow: 14, wrist: 5, hip: 10, knee: 11, ankle: 12, toe: 14 }, gear: [{ shape: 'db', axis: 90, only: 1 }] },
+    poses: [
+      { foot: -30, shin: -90, thigh: -90, torso: 90, head: 90, upper: -95, fore: 62, lat: { knee: 11 }, hold: 0.4, move: 1.8 },
+      { foot: -30, shin: -115, thigh: -10, torso: 62, head: 75, upper: -112, fore: 42, lat: { knee: 17 }, hold: 0.2, move: 1.2 }
+    ]
+  };
+  A.calf_raise_machine = {
+    rig: { anchor: 'toe', at: [12.1, 11], arms: 'fk', views: ['side'], hand: 'fist',
+      props: ['floor', mach({ box: [0, 0, 26, 10], r: 1 }), mach({ box: [-40, 0, 9, 200], r: 1 })],
+      gear: [{ on: 'shoulder', shape: 'rect', angle: 0, w: 22, h: 7, off: [-2, 8], cls: 'pad', z: 'front' },
+        { on: 'shoulder', shape: 'rect', angle: 0, w: 34, h: 4, off: [-24, 12], cls: 'mach', z: 'back' }] },
+    poses: [
+      { foot: -30, shin: -90, thigh: -90, torso: 90, head: 90, upper: -60, fore: 85, hold: 0.3, move: 0.9 },
+      { foot: -62, shin: -90, thigh: -90, torso: 90, head: 90, upper: -60, fore: 85, hold: 0.6, move: 1.4 }
+    ]
+  };
+  A.seated_calf_raise = {
+    rig: { anchor: 'hip', at: [-7, 63], arms: 'fk', views: ['side'], hand: 'fist',
+      props: ['floor', mach({ box: [-30, 49, 40, 6], r: 2 }), mach({ box: [-12, 0, 6, 49], r: 0 }), mach({ box: [36, 0, 26, 10], r: 1 }),
+        mach({ box: [62, 0, 7, 80], r: 0 })],
+      gear: [{ on: 'knee', shape: 'rect', angle: 0, w: 30, h: 7, off: [2, 9], cls: 'pad', z: 'front' },
+        { on: 'knee', shape: 'rect', angle: 0, w: 22, h: 4, off: [26, 9], cls: 'mach', z: 'back' }] },
+    poses: [
+      { thigh: 0, shin: -90, foot: -30, torso: 90, head: 90, upper: -55, fore: -5, hold: 0.3, move: 0.9 },
+      { thigh: 8, shin: -82, foot: -70, torso: 90, head: 90, upper: -50, fore: 0, hold: 0.6, move: 1.4 }
+    ]
+  };
+  A.hack_squat = {
+    rig: { anchor: 'ankle', at: [0, 14], arms: 'fk', views: ['side'], hand: 'fist',
+      props: ['floor', mach({ box: [-16, 0, 44, 8], r: 1 }), mach({ poly: [[-18, 26], [-64, 206], [-58, 206], [-12, 26]] })],
+      gear: [{ on: 'shoulder', shape: 'rect', angle: 105, w: 64, h: 7, off: [-8, -30], cls: 'mach', z: 'back' },
+        { on: 'shoulder', shape: 'rect', angle: 15, w: 16, h: 7, off: [-1.6, 6.5], cls: 'pad', z: 'front' }] },
+    poses: [
+      { foot: -20, shin: -82, thigh: -80, torso: 105, head: 100, upper: -110, fore: 100, hold: 0.3, move: 1.8 },
+      { foot: -20, shin: -125, thigh: -5, torso: 105, head: 95, upper: -110, fore: 100, hold: 0.2, move: 1.4 }
+    ]
+  };
+  A.walking_lunge = {
+    rig: Object.assign({}, SIDE_STAND, { gear: [{ shape: 'db', grip: 'neutral' }] }),
+    poses: A.reverse_lunge.poses.map(function (p) { return Object.assign({}, p, { upper: -88, fore: -87 }); })
+  };
+  A.barbell_rdl = {
+    rig: Object.assign({}, A.deadlift.rig),
+    poses: [
+      { foot: -30, shin: -92, thigh: -88, torso: 92, head: 90, wrist: [6, 92], hold: 0.3, move: 2.0 },
+      { foot: -30, shin: -97, thigh: -70, torso: 15, head: 25, wrist: [42, 50], hold: 0.3, move: 1.6 }
+    ]
+  };
+  A.hip_thrust = {
+    rig: { anchor: 'ankle', at: [0, 8], arms: 'ik', bend: 1, views: ['side'], hand: 'fist',
+      props: ['floor'].concat(bench(-160, -86, 42)), gear: [{ on: 'hip', shape: 'plate', off: [2, 12], z: 'front' }] },
+    poses: [
+      { foot: -30, shin: -80, thigh: 40, torso: 155, head: 140, wrist: [-40, 36], hold: 0.3, move: 1.6 },
+      { foot: -30, shin: -95, thigh: 0, torso: 185, head: 165, wrist: [-39, 66], hold: 0.8, move: 1.4 }
+    ]
+  };
+  A.back_squat = {
+    rig: { anchor: 'ankle', at: [0, 8], arms: 'fk', views: ['side', 'back'], props: 'floor', hand: 'fist',
+      lat: { shoulder: 20, elbow: 34, wrist: 30, hip: 10, knee: 11, ankle: 12, toe: 14 }, gear: [{ on: 'shoulder', shape: 'plate', off: [-5, 4], z: 'front' }] },
+    poses: [
+      { foot: -30, shin: -90, thigh: -90, torso: 90, head: 90, upper: -125, fore: 60, lat: { knee: 11 }, hold: 0.4, move: 1.8 },
+      { foot: -30, shin: -115, thigh: -10, torso: 55, head: 72, upper: -165, fore: 30, lat: { knee: 16 }, hold: 0.2, move: 1.2 }
+    ]
+  };
+  A.captain_chair = {
+    rig: { anchor: 'hip', at: [0, 110], arms: 'fk', views: ['side'], hand: 'fist',
+      props: ['floor', mach({ box: [-26, 0, 8, 180], r: 1 }), mach({ box: [-19, 96, 6, 74], r: 2 }), mach({ box: [-30, 0, 60, 4] }),
+        { box: [-6, 124, 40, 6], r: 3, cls: 'pad' }, mach({ box: [28, 60, 5, 64], r: 0 })] },
+    poses: [
+      { torso: 90, head: 90, upper: -90, fore: 0, thigh: -92, shin: -96, foot: -60, hold: 0.3, move: 1.2 },
+      { torso: 88, head: 88, upper: -90, fore: 0, thigh: 12, shin: -80, foot: -30, hold: 0.4, move: 1.6 }
+    ]
+  };
+  A.cable_crunch = {
+    rig: { anchor: 'knee', at: [0, 4], arms: 'ik', bend: -1, views: ['side'], hand: 'fist', props: ['mat'].concat(tower(62, 215, 200, -1)), mat: [-60, 40],
+      cables: [{ from: [54, 200] }], gear: [{ shape: 'knob' }] },
+    poses: [
+      { thigh: -90, shin: 180, foot: 180, torso: 95, head: 100, wrist: [8, 118], hold: 0.3, move: 1.4 },
+      { thigh: -90, shin: 180, foot: 180, torso: 45, head: 20, wrist: [48, 94], hold: 0.5, move: 1.6 }
+    ]
+  };
+  A.woodchop = {
+    rig: { anchor: 'ankle', at: [0, 8], arms: 'fk', views: ['front'], hand: 'fist', lat: { shoulder: 20, elbow: 26, wrist: 28, hip: 10, knee: 13, ankle: 16, toe: 18 },
+      props: ['floor', mach({ box: [86, 0, 9, 215], r: 1, views: ['front'] })], cables: [{ from: [84, 196], only: 1 }], gear: [{ shape: 'knob', only: 1 }] },
+    poses: [
+      stand({ shin: -92, thigh: -88, upper: 55, fore: 70, lat: { elbow: 34, wrist: 40 }, far: { upper: 50, fore: 65, lat: { elbow: -6, wrist: -38 } }, hold: 0.3, move: 1.6 }),
+      stand({ shin: -96, thigh: -84, upper: -60, fore: -70, lat: { elbow: 4, wrist: -26 }, far: { upper: -62, fore: -72, lat: { elbow: 30, wrist: 24 } }, hold: 0.4, move: 1.6 })
+    ]
+  };
+
   WA.anims = A;
 
   // דמות עומדת עם הידיים לצד הגוף (מסך הכניסה, ותרגילים שעוד אין להם אנימציה).
