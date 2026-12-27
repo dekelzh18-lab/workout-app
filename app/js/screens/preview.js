@@ -10,10 +10,9 @@
 
   function row(it, i, plan) {
     var ex = WA.byId(it.id), fav = WA.data.isFav(ex.id);
-    var tags = ex.muscles.primary.map(function (r) { return ui.tag('primary', WA.regions[r]); }).join('');
     return '<li><a class="lib-a" href="#ex-' + ex.id + '">' +
       '<span class="thumb"><svg data-thumb="' + ex.id + '" aria-hidden="true"></svg></span>' +
-      '<span class="lib-t"><b>' + ui.esc(ex.name) + '</b><span class="tags">' + tags + '</span>' +
+      '<span class="lib-t"><b>' + ui.esc(ex.name) + '</b><span class="tags">' + ui.exTags(ex, true) + '</span>' +
       '<span class="meta">' + dose(plan) + ' · ' + ui.esc(ex.equipment) + '</span></span></a>' +
       '<span class="pv-act">' +
         '<button type="button" class="sbtn" data-swap="' + i + '">החלף</button>' +
@@ -100,12 +99,12 @@
   }
 
   // ---------- בחירה מהספרייה ----------
+  var filter = WA.filter($('pk-filter'), { onChange: renderPick });
+
   function pickRow(ex) {
-    var tags = ex.muscles.primary.map(function (r) { return ui.tag('primary', WA.regions[r]); }).join('') +
-      ex.muscles.secondary.map(function (r) { return ui.tag('secondary', WA.regions[r]); }).join('');
     return '<li><span class="lib-a">' +
       '<span class="thumb"><svg data-thumb="' + ex.id + '" aria-hidden="true"></svg></span>' +
-      '<span class="lib-t"><b>' + ui.esc(ex.name) + '</b><span class="tags">' + tags + '</span>' +
+      '<span class="lib-t"><b>' + ui.esc(ex.name) + '</b><span class="tags">' + ui.exTags(ex) + '</span>' +
       '<span class="meta">' + ui.esc(ui.exMeta(ex)) + '</span></span></span>' +
       '<button type="button" class="btn sm-btn" data-pick="' + ex.id + '">בחר</button></li>';
   }
@@ -139,19 +138,16 @@
       }).sort(function (a, b) { return b.s - a.s; }).slice(0, 5).map(function (x) { return x.ex; });
     }
     var q = $('pk-q').value.trim();
-    var topIds = top.map(function (ex) { return ex.id; });
+    // כל עוד לא חיפשו ולא שינו את הסינון ההתחלתי, ההמלצות מופיעות למעלה בנפרד.
+    var results = !!q || filter.changed();
+    var topIds = results ? [] : top.map(function (ex) { return ex.id; });
     var rest = WA.exercises.filter(function (ex) {
-      if (ex.location.indexOf(plan.loc) < 0 || inPlan.indexOf(ex.id) >= 0 || topIds.indexOf(ex.id) >= 0) return false;
-      if (q) {
-        var hay = [ex.name, ex.equipment].concat(ex.muscles.primary.concat(ex.muscles.secondary).map(function (r) { return WA.regions[r]; })).join(' ');
-        if (hay.indexOf(q) < 0) return false;
-      }
-      return true;
+      return inPlan.indexOf(ex.id) < 0 && topIds.indexOf(ex.id) < 0 && filter.match(ex, q);
     });
-    $('pk-top-sec').hidden = !!q || !top.length;
+    $('pk-top-sec').hidden = results || !top.length;
     $('pk-top').innerHTML = top.map(pickRow).join('');
-    $('pk-rest-h').textContent = q ? 'תוצאות (' + rest.length + ')' : 'שאר התרגילים ב' + ui.LOC[plan.loc];
-    $('pk-rest').innerHTML = rest.length ? rest.map(pickRow).join('') : '<li class="empty">לא נמצאו תרגילים.</li>';
+    $('pk-rest-h').textContent = results ? 'תוצאות (' + rest.length + ')' : 'עוד תרגילים לפי הסינון';
+    $('pk-rest').innerHTML = rest.length ? rest.map(pickRow).join('') : '<li class="empty">לא נמצאו תרגילים. נסה לשנות את החיפוש או את הסינון.</li>';
     $('pk-note').textContent = plan.loc === 'home' && !(plan.gear.band && plan.gear.bar)
       ? 'מוצגים גם תרגילים עם ציוד שלא סימנת, אם תרצה לבחור אותם בכל זאת.' : '';
     stopPick = ui.thumbs($('v-pick'));
@@ -186,6 +182,8 @@
       var ok = WA.flow.pick && (WA.flow.pick.from === 'active' ? WA.session.plan() : WA.flow.load());
       if (!ok) { location.replace('#setup'); return; }
       $('pk-q').value = '';
+      var c = pickCtx();
+      filter.set([c.plan.loc].concat(c.p.mode === 'swap' ? WA.filter.muscleChips(WA.byId(c.plan.items[c.p.index].id)) : []));
       renderPick();
     },
     hide: function () { stopPick(); }

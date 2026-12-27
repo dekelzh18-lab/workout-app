@@ -222,6 +222,18 @@ window.WA = window.WA || {};
     }).sort(function (a, b) { return b.s - a.s; }).map(function (x) { return x.ex; });
   }
 
+  // המשקל המוצע לפעם הבאה, לפי המשקל והדירוג הקודמים. גודל הקפיצות הוא הערכה (SPEC, "התאמת קושי").
+  function nextWeight(ex, kg, rating) {
+    var dir = rating === 'easy' ? 1 : rating === 'hard' ? -1 : 0;
+    if (!dir || !(kg > 0)) return kg;
+    if (ex.assist) dir = -dir;               // מכונת עזר: המשקל עוזר, אז יותר משקל = קל יותר
+    var step = kg < 10 ? 1
+      : /משקולת|משקולות/.test(ex.equipment) ? 2
+      : Math.max(2.5, Math.round(kg * 0.05 / 2.5) * 2.5);
+    var out = Math.round((kg + dir * step) * 100) / 100;
+    return out > 0 ? out : kg;
+  }
+
   // הצעת שרירי יעד (SPEC): השרירים שלא עבדו 4 ימים ומעלה. בלי היסטוריה, או כשכמעט הכל עבד
   // או כמעט שום דבר, ההצעה היא גוף מלא. days: { targetId: ימים מאז שעבד } (חסר = לא עבד).
   var STALE = 4;
@@ -273,6 +285,6 @@ window.WA = window.WA || {};
     target: function (id) { return T_BY_ID[id]; },
     targetOfRegion: function (r) { return T_BY_REGION[r]; },
     weights: weights, primaryTargets: primaryTargets, catOf: catOf,
-    build: build, estimate: estimate, swapCandidates: swapCandidates, suggest: suggest, label: label
+    build: build, estimate: estimate, swapCandidates: swapCandidates, suggest: suggest, nextWeight: nextWeight, label: label
   };
 })();

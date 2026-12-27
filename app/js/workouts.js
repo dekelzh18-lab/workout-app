@@ -1,10 +1,10 @@
-// היסטוריית האימונים: כל חודש במפתח w-YYYY-MM ({ list: [...] }), משקלים במכון (weights),
+// היסטוריית האימונים: כל חודש במפתח w-YYYY-MM ({ list: [...] }), משקלים במכון (weights) והדירוג שלהם (feel),
 // ואימון שבאמצע (במכשיר בלבד, כדי שאפשר יהיה להמשיך אחרי רענון).
 window.WA = window.WA || {};
 
 (function () {
   var cache = {};          // מפתח חודש → רשימת אימונים
-  var weights = null;
+  var weights = null, feel = null;
   var ACTIVE = 'wa-active';
 
   function monthKey(d) { return 'w-' + d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
@@ -17,7 +17,7 @@ window.WA = window.WA || {};
   var listeners = [];
   function changed() { listeners.forEach(function (cb) { cb(); }); }
 
-  WA.onUser(function () { cache = {}; weights = null; });
+  WA.onUser(function () { cache = {}; weights = null; feel = null; });
 
   // טוען את החודשים האחרונים (ברירת מחדל 3). מחזיר רשימה אחת מהחדש לישן.
   function recent(months) {
@@ -64,6 +64,18 @@ window.WA = window.WA || {};
   // התרגילים שבוצעו (לפחות סבב או סט אחד), עם התרגיל עצמו.
   function doneEx(w) {
     return w.exercises.filter(function (e) { return e.done && WA.byId(e.id); });
+  }
+
+  // ציון לכל אזור באימון אחד: הרמה הגבוהה ביותר שלו בתרגילים שבוצעו (3 ראשי, 2 משני, 1 מייצב).
+  function regionScores(w) {
+    var out = {};
+    doneEx(w).forEach(function (e) {
+      var m = WA.byId(e.id).muscles;
+      [['primary', 3], ['secondary', 2], ['stabilizer', 1]].forEach(function (l) {
+        m[l[0]].forEach(function (r) { out[r] = Math.max(out[r] || 0, l[1]); });
+      });
+    });
+    return out;
   }
 
   // כמה אימונים עבדו כל אזור (ראשי או משני) מאז from.
@@ -139,18 +151,29 @@ window.WA = window.WA || {};
 
   WA.workouts = {
     recent: recent, save: save, remove: remove, find: find, daysSince: daysSince, thisWeek: thisWeek,
-    doneEx: doneEx, regionCounts: regionCounts, regionDays: regionDays, stats: stats, monthCompare: monthCompare,
+    doneEx: doneEx, regionScores: regionScores, regionCounts: regionCounts, regionDays: regionDays, stats: stats, monthCompare: monthCompare,
     onChange: function (cb) { listeners.push(cb); },
     // משקל אחרון לכל תרגיל במכון (ק"ג).
     weights: function () {
       if (weights) return Promise.resolve(weights);
       return WA.store.get('weights').then(function (v) { weights = v || {}; return weights; }).catch(function () { weights = {}; return weights; });
     },
-    setWeight: function (id, kg) {
-      return WA.workouts.weights().then(function (w) {
-        if (kg == null || kg === '') delete w[id]; else w[id] = kg;
-        return WA.store.set('weights', w);
-      }).catch(function () {});
+    // הדירוג של הפעם האחרונה שבה נרשם משקל לתרגיל ({ id: 'easy' | 'ok' | 'hard' }).
+    feel: function () {
+      if (feel) return Promise.resolve(feel);
+      return WA.store.get('feel').then(function (v) { feel = v || {}; return feel; }).catch(function () { feel = {}; return feel; });
+    },
+    // שומר את המשקלים של אימון שהסתיים, ואת הדירוג שלו לכל אחד מהם. בלי דירוג: לא תהיה הצעה לשינוי.
+    saveWeights: function (w) {
+      var list = w.exercises.filter(function (e) { return e.kg != null; });
+      if (!list.length) return Promise.resolve();
+      return Promise.all([WA.workouts.weights(), WA.workouts.feel()]).then(function (v) {
+        list.forEach(function (e) {
+          v[0][e.id] = e.kg;
+          if (w.rating) v[1][e.id] = w.rating; else delete v[1][e.id];
+        });
+        return Promise.all([WA.store.set('weights', v[0]), WA.store.set('feel', v[1])]);
+      });
     },
     // אימון שבאמצע: נשמר במכשיר בכל שינוי.
     active: {

@@ -17,6 +17,12 @@ window.WA = window.WA || {};
     },
     LV: LV,
     tag: function (lv, text) { return '<span class="tag ' + LV[lv][0] + '">' + ui.esc(text) + '</span>'; },
+    // תגיות השרירים של תרגיל, מהראשי למשני. all: גם מייצבים.
+    exTags: function (ex, all) {
+      return ['primary', 'secondary'].concat(all ? ['stabilizer'] : []).map(function (lv) {
+        return ex.muscles[lv].map(function (r) { return ui.tag(lv, WA.regions[r]); }).join('');
+      }).join('');
+    },
     dots: function (n, max) { return '●'.repeat(n) + '○'.repeat((max || 3) - n); },
     LOC: { home: 'בית', gym: 'מכון' },
     // "בית ומכון · משקל גוף · קושי ●●○"

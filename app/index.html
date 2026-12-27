@@ -149,6 +149,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
         <input id="pk-q" type="search" placeholder="חפש תרגיל או שריר" aria-label="חיפוש תרגיל">
       </label>
+      <div id="pk-filter" class="filter"></div>
       <section id="pk-top-sec" class="stack"><h2 id="pk-top-h" class="h3"></h2><ul id="pk-top" class="lib"></ul></section>
       <section class="stack"><h2 id="pk-rest-h" class="h3"></h2><p id="pk-note" class="muted sm"></p><ul id="pk-rest" class="lib"></ul></section>
     </div>
@@ -202,7 +203,7 @@
         </div>
         <p id="d-rate-note" class="muted sm"></p>
       </section>
-      <section class="stack"><h2 class="h3">מה עבד</h2><div id="d-worked" class="tags"></div></section>
+      <section class="stack"><h2 class="h3">מה עבד</h2><div id="d-worked" class="map-sm"></div></section>
       <section class="stack"><h2 class="h3">פירוט</h2><div id="d-list"></div></section>
       <div class="dock"><button type="button" id="d-save" class="cta">שמור וחזור לבית</button></div>
     </div>
@@ -259,7 +260,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
         <input id="l-q" type="search" placeholder="חפש תרגיל או שריר" aria-label="חיפוש תרגיל">
       </label>
-      <div id="l-chips" class="chiprow" role="group" aria-label="סינון"></div>
+      <div id="l-filter" class="filter"></div>
       <p id="l-shown" class="muted sm"></p>
       <ul id="l-list" class="lib"></ul>
     </div>
@@ -425,6 +426,7 @@
 <script src="js/account.js"></script>
 <script src="js/data.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/filter.js"></script>
 <script src="js/cue.js"></script>
 <script src="js/builder.js"></script>
 <script src="js/workouts.js"></script>

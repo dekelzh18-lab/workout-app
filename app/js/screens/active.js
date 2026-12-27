@@ -45,6 +45,11 @@
   function now() { return Date.now(); }
   function step() { return s.steps[s.pos]; }
   function entry(i) { var r = s.rec[i]; return r[r.length - 1]; }
+  // המשקל שממלאים מראש: הקודם, מותאם לפי הדירוג הקודם. null כשאין משקל שמור.
+  function suggested(id) {
+    var kg = s.weights[id];
+    return kg == null ? null : B.nextWeight(WA.byId(id), kg, s.feel && s.feel[id]);
+  }
   function persist() { WA.workouts.active.set(s); }
 
   // ---------- התקדמות ----------
@@ -192,7 +197,9 @@
     if (!timerMode) {
       var e = entry(st.i), last = s.weights[ex.id];
       $('a-kg').value = e.kg != null ? e.kg : '';
-      $('a-kglast').textContent = last != null ? 'פעם קודמת: ' + last + ' ק״ג' : 'עוד אין משקל שמור';
+      var sug = suggested(ex.id), felt = s.feel && s.feel[ex.id];
+      $('a-kglast').textContent = last == null ? 'עוד אין משקל שמור'
+        : 'פעם קודמת: ' + last + ' ק״ג' + (sug !== last ? ', היה ' + ui.RATE[felt] + '. מוצע: ' + sug : '');
     }
 
     var nx = nextName(s.pos);
@@ -269,15 +276,17 @@
     start: function (plan) {
       s = {
         plan: JSON.parse(JSON.stringify(plan)), steps: buildSteps(plan), pos: 0, left: 0, endAt: 0,
-        paused: false, pausedMs: 0, start: now(), weights: {},
+        paused: false, pausedMs: 0, start: now(), weights: {}, feel: {},
         rec: plan.items.map(function (it) { return [{ id: it.id, done: 0, skipped: 0, kg: null }]; })
       };
       enter(0, now());
       if (plan.mode === 'sets') {
-        WA.workouts.weights().then(function (w) {
-          if (!s) return;
-          s.weights = Object.assign({}, w);
-          s.rec.forEach(function (r) { r.forEach(function (e) { if (e.kg == null && w[e.id] != null) e.kg = w[e.id]; }); });
+        var mine = s;
+        Promise.all([WA.workouts.weights(), WA.workouts.feel()]).then(function (v) {
+          if (s !== mine) return;
+          s.weights = Object.assign({}, v[0]);
+          s.feel = Object.assign({}, v[1]);
+          s.rec.forEach(function (r) { r.forEach(function (e) { if (e.kg == null) e.kg = suggested(e.id); }); });
           persist();
           if (!$('v-active').hidden) render();
         });
@@ -288,7 +297,7 @@
     swap: function (id) {
       var i = WA.flow.pick.index;
       s.plan.items[i].id = id;
-      s.rec[i].push({ id: id, done: 0, skipped: 0, kg: s.weights[id] != null ? s.weights[id] : null });
+      s.rec[i].push({ id: id, done: 0, skipped: 0, kg: suggested(id) });
       persist();
     },
     result: function () { return WA.session.get() && s.result; },

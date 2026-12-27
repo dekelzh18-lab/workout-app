@@ -23,15 +23,7 @@
     if (w.rating) chips.push('דירוג: ' + ui.RATE[w.rating]);
     $('wd-chips').innerHTML = chips.map(function (c) { return '<span>' + ui.esc(c) + '</span>'; }).join('');
 
-    // מה עבד: האזור מקבל את הרמה הגבוהה ביותר שלו בתרגילים שבוצעו
-    var scores = {};
-    WA.workouts.doneEx(w).forEach(function (e) {
-      var m = WA.byId(e.id).muscles;
-      [['primary', 3], ['secondary', 2], ['stabilizer', 1]].forEach(function (l) {
-        m[l[0]].forEach(function (r) { scores[r] = Math.max(scores[r] || 0, l[1]); });
-      });
-    });
-    stopMap = WA.bodymap($('wd-map'), scores, 'done');
+    stopMap = WA.bodymap($('wd-map'), WA.workouts.regionScores(w), 'done');
 
     var exs = w.exercises.filter(function (e) { return WA.byId(e.id); });
     $('wd-n').textContent = exs.length + ' תרגילים';

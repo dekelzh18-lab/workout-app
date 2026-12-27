@@ -51,6 +51,7 @@ WA.exercises = (WA.exercises || []).concat([
     yt: 'assisted pull up machine proper form',
     location: ['gym'],
     equipment: 'מכונה',
+    assist: true,   // המשקל עוזר למתאמן, ולכן הצעת המשקל הפוכה
     difficulty: 1,
     instructions: 'עולים על המכונה, מניחים את הברכיים או הרגליים על הפלטפורמה ואוחזים בידיות שמעל הראש. מושכים את הגוף למעלה עד שהסנטר מעל הידיות, ויורדים לאט עד שהידיים ישרות.',
     cues: [
