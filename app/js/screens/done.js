@@ -8,7 +8,7 @@
   function cats(w) {
     var out = [];
     w.exercises.forEach(function (e) {
-      if (!e.done || !WA.byId(e.id)) return;
+      if (!e.done || !WA.byId(e.id) || WA.byId(e.id).type) return;   // הרמה היא של תרגילי כוח
       var c = B.catOf(WA.byId(e.id));
       if (out.indexOf(c) < 0) out.push(c);
     });

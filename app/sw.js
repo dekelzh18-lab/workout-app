@@ -1,10 +1,10 @@
 // Service worker: שומר את קבצי האפליקציה במטמון כדי שתעבוד גם בלי אינטרנט.
 // בכל פרסום של גרסה חדשה מעלים את VERSION. האפליקציה תציע להתעדכן.
-var VERSION = 'v12';
+var VERSION = 'v13';
 var CACHE = 'wa-' + VERSION;
 var SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
-  'js/muscles.js', 'js/exercises.js', 'js/exercises-gear.js', 'js/exercises-gym.js',
+  'js/muscles.js', 'js/exercises.js', 'js/exercises-gear.js', 'js/exercises-gym.js', 'js/exercises-more.js',
   'js/rig.js', 'js/anatomy.js', 'js/anims.js', 'js/figure.js',
   'js/storage.js', 'js/account.js', 'js/data.js', 'js/ui.js', 'js/filter.js', 'js/cue.js', 'js/builder.js', 'js/workouts.js', 'js/bodymap.js', 'js/diagnostics.js', 'js/pwa.js',
   'js/screens/welcome.js', 'js/screens/home.js', 'js/screens/library.js', 'js/screens/exercise.js', 'js/screens/settings.js',
@@ -15,6 +15,8 @@ var SHELL = [
 ];
 // פונטים וספריית Firebase (בגרסה קבועה) נשמרים במטמון בפעם הראשונה שהם נטענים.
 // בקשות ל-Firestore ולהתחברות לא עוברות כאן, כי הן לא מהמארחים האלה.
+// האנימציות של המאגר החיצוני (media/) כבדות, ולכן נשמרות רק אחרי שצופים בהן. המטמון שלהן נשאר בין גרסאות.
+var MEDIA = 'media-1';
 var CDN_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'www.gstatic.com'];
 
 self.addEventListener('install', function (e) {
@@ -53,6 +55,15 @@ self.addEventListener('fetch', function (e) {
     return;
   }
   if (url.origin !== self.location.origin) return;
+
+  if (url.pathname.indexOf('/media/') >= 0) {
+    e.respondWith(caches.open(MEDIA).then(function (c) {
+      return c.match(req).then(function (hit) {
+        return hit || fetch(req).then(function (r) { if (r.ok) c.put(req, r.clone()); return r; });
+      });
+    }));
+    return;
+  }
 
   // ניווט (פתיחת האפליקציה): תמיד index.html מהמטמון.
   if (req.mode === 'navigate') {

@@ -3,13 +3,15 @@
 window.WA = window.WA || {};
 
 (function () {
-  // 12 שרירי היעד שבוחרים בהגדרת אימון, בשלוש קטגוריות. cat = קבוצת רמת הקושי (WA.data.groups).
+  // 13 שרירי היעד שבוחרים בהגדרת אימון, בשלוש קטגוריות. cat = קבוצת רמת הקושי (WA.data.groups).
   var TARGETS = [
     { id: 'chest', name: 'חזה', cat: 'upper', regions: ['chest_upper', 'chest_lower'] },
     { id: 'shoulders', name: 'כתפיים', cat: 'upper', regions: ['delt_front', 'delt_side', 'delt_rear'] },
     { id: 'upperback', name: 'גב עליון', cat: 'upper', regions: ['lats', 'traps'] },
     { id: 'biceps', name: 'יד קדמית', cat: 'upper', regions: ['biceps'] },
     { id: 'triceps', name: 'יד אחורית', cat: 'upper', regions: ['triceps'] },
+    // opt: שריר שבוחרים במפורש. לא נכלל בתבניות ("גוף מלא") ולא בהצעה.
+    { id: 'forearms', name: 'אמות', cat: 'upper', regions: ['forearms'], opt: true },
     { id: 'glutes', name: 'ישבן', cat: 'lower', regions: ['glutes'] },
     { id: 'quads', name: 'ארבע ראשי', cat: 'lower', regions: ['quads'] },
     { id: 'hamstrings', name: 'המסטרינג', cat: 'lower', regions: ['hamstrings'] },
@@ -24,7 +26,7 @@ window.WA = window.WA || {};
     { id: 'core', name: 'ליבה' }
   ];
   var TEMPLATES = [
-    { id: 'full', name: 'גוף מלא', targets: TARGETS.map(function (t) { return t.id; }) },
+    { id: 'full', name: 'גוף מלא', targets: main(TARGETS) },
     { id: 'upper', name: 'פלג גוף עליון', targets: byCat('upper') },
     { id: 'lower', name: 'פלג גוף תחתון', targets: byCat('lower') },
     { id: 'core', name: 'ליבה', targets: byCat('core') }
@@ -40,9 +42,11 @@ window.WA = window.WA || {};
     home: { short: { mode: 'timer', n: 5 }, medium: { mode: 'timer', n: 7 }, full: { mode: 'timer', n: 12, blocks: 3 } },
     gym: { short: { mode: 'timer', n: 5 }, medium: { mode: 'sets', n: 5, sets: 3, rest: 60 }, full: { mode: 'sets', n: 7, sets: 4, rest: 90 } }
   };
+  var GAIN_CAP = 1.75;
   var ROUND_REST = 60, SET_WORK = 40, CHANGE = 60;
 
-  function byCat(c) { return TARGETS.filter(function (t) { return t.cat === c; }).map(function (t) { return t.id; }); }
+  function main(ts) { return ts.filter(function (t) { return !t.opt; }).map(function (t) { return t.id; }); }
+  function byCat(c) { return main(TARGETS.filter(function (t) { return t.cat === c; })); }
   var T_BY_REGION = {}, T_BY_ID = {};
   TARGETS.forEach(function (t) { T_BY_ID[t.id] = t; t.regions.forEach(function (r) { T_BY_REGION[r] = t.id; }); });
 
@@ -63,11 +67,13 @@ window.WA = window.WA || {};
     return out;
   }
   // קטגוריית התרגיל (לסדר ולרמת הקושי): הקטגוריה של השריר הראשי הראשון.
-  function catOf(ex) { var t = primaryTargets(ex)[0]; return t ? T_BY_ID[t].cat : 'core'; }
+  var REGION_CAT = { neck: 'upper', rotator_cuff: 'upper', serratus: 'upper', adductors: 'lower', hip_flexors: 'lower', shins: 'lower' };
+  function catOf(ex) { var t = primaryTargets(ex)[0]; return t ? T_BY_ID[t].cat : REGION_CAT[ex.muscles.primary[0]] || 'core'; }
 
-  // מועמדים: מיקום, בלי חסומים, ובבית רק ציוד שיש לי.
-  function available(o) {
+  // מועמדים: מיקום, בלי חסומים, בלי תרגילים לבחירה ידנית, ובבית רק ציוד שיש לי.
+  function available(o, manualToo) {
     return WA.exercises.filter(function (ex) {
+      if (!manualToo && WA.isManual(ex)) return false;
       if (ex.location.indexOf(o.loc) < 0) return false;
       if (o.blocked && o.blocked.indexOf(ex.id) >= 0) return false;
       if (o.loc === 'home' && ex.gear) {
@@ -82,6 +88,13 @@ window.WA = window.WA || {};
   function levelOf(o, cat) { return (o.levels && o.levels[cat]) || 3; }
   // רמה 1 מעדיפה תרגילים קלים (קושי 1), רמה 5 קשים (קושי 3).
   function prefDifficulty(level) { return 0.5 + level * 0.5; }
+
+  // תרגיל משולב, למשל סקוואט ולחיצה: שרירים ראשיים גם בפלג העליון וגם בתחתון.
+  function isMix(ex) {
+    var c = {};
+    primaryTargets(ex).forEach(function (t) { c[T_BY_ID[t].cat] = 1; });
+    return !!(ex.media && c.upper && c.lower);
+  }
 
   // בוחר n תרגילים לשרירים targets, בבחירה הדרגתית. taken: תרגילים שכבר נבחרו (לא חוזרים).
   function pick(o, pool, targets, n, taken, rand) {
@@ -99,12 +112,19 @@ window.WA = window.WA || {};
           gain += w[t] * factor * (emph.indexOf(t) >= 0 ? 1.4 : 1);
         });
         if (main <= 0) return;   // חייב להפעיל לפחות שריר יעד אחד ברמה ראשי או משני
-        var s = gain;
+        // תקרה: תרגיל שמשלב הרבה שרירים לא מנצח תמיד תרגיל בסיסי ומוכר
+        var s = Math.min(gain, GAIN_CAP), pt = primaryTargets(ex);
+        if (!pt.some(function (t) { return targets.indexOf(t) >= 0; })) s -= 0.8;   // שריר היעד רק משני בו
         if (o.fav && o.fav.indexOf(ex.id) >= 0) s += 0.6;
         else if (o.last && o.last.indexOf(ex.id) >= 0) s -= 0.8;   // רוטציה: לא אותו תרגיל כמו באימון הקודם
         s -= 0.3 * Math.abs(ex.difficulty - prefDifficulty(levelOf(o, catOf(ex))));
+        // תרגיל מוכר לפני גרסה שלו או שילוב של כמה תנועות. rare (ציוד לא נפוץ, תרגיל שדורש זהירות) אחרון
+        if (ex.media) s -= 0.15;
+        if (ex.base) s -= 0.3;
+        if (isMix(ex)) s -= 0.8;
+        if (ex.rare) s -= 1.2;
         // גיוון: קנס לתרגיל שהשריר הראשי הראשון שלו כבר ראשי-ראשון בתרגיל שנבחר
-        var first = primaryTargets(ex)[0];
+        var first = pt[0];
         chosen.forEach(function (c) { if (primaryTargets(c)[0] === first) s -= 0.35; });
         s += rand() * 0.5;
         if (s > bestS) { bestS = s; best = ex; }
@@ -210,14 +230,18 @@ window.WA = window.WA || {};
     var inPlan = {};
     plan.items.forEach(function (it) { inPlan[it.id] = 1; });
     var opts = Object.assign({}, o, { loc: plan.loc, gear: plan.gear });
-    return available(opts).filter(function (ex) {
-      return !inPlan[ex.id] && primaryTargets(ex).some(function (t) { return prim.indexOf(t) >= 0; });
+    return available(opts, WA.isManual(orig)).filter(function (ex) {
+      if (inPlan[ex.id] || (WA.isManual(ex) && ex.type !== orig.type)) return false;
+      if (!prim.length) return ex.muscles.primary.some(function (r) { return orig.muscles.primary.indexOf(r) >= 0; });
+      return primaryTargets(ex).some(function (t) { return prim.indexOf(t) >= 0; });
     }).map(function (ex) {
       var w = weights(ex), s = 0;
       prim.forEach(function (t, k) { s += (w[t] || 0) * (k === 0 ? 1.5 : 1); });   // השריר הראשי הראשון חשוב יותר
       plan.targets.forEach(function (t) { s += (w[t] || 0) * 0.3; });
       if (o.fav && o.fav.indexOf(ex.id) >= 0) s += 0.5;
       s -= 0.2 * Math.abs(ex.difficulty - orig.difficulty);
+      if (ex.type !== orig.type) s -= 1;
+      if (ex.rare) s -= 0.3;
       return { ex: ex, s: s };
     }).sort(function (a, b) { return b.s - a.s; }).map(function (x) { return x.ex; });
   }
@@ -228,6 +252,7 @@ window.WA = window.WA || {};
     if (!dir || !(kg > 0)) return kg;
     if (ex.assist) dir = -dir;               // מכונת עזר: המשקל עוזר, אז יותר משקל = קל יותר
     var step = kg < 10 ? 1
+      : /קטלבל/.test(ex.equipment) ? 4
       : /משקולת|משקולות/.test(ex.equipment) ? 2
       : Math.max(2.5, Math.round(kg * 0.05 / 2.5) * 2.5);
     var out = Math.round((kg + dir * step) * 100) / 100;
@@ -240,8 +265,8 @@ window.WA = window.WA || {};
   function suggest(days) {
     var all = TEMPLATES[0].targets.slice();
     if (!Object.keys(days).length) return { targets: all, why: 'אין עדיין היסטוריה, אז ההצעה היא גוף מלא.' };
-    var stale = TARGETS.filter(function (t) { return days[t.id] == null || days[t.id] >= STALE; });
-    if (stale.length < 3 || stale.length === TARGETS.length) {
+    var stale = TARGETS.filter(function (t) { return !t.opt && (days[t.id] == null || days[t.id] >= STALE); });
+    if (stale.length < 3 || stale.length === all.length) {
       return { targets: all, why: stale.length < 3 ? 'כמעט הכל עבד לאחרונה, אז ההצעה היא גוף מלא.' : 'שום שריר לא עבד בימים האחרונים, אז ההצעה היא גוף מלא.' };
     }
     var ds = stale.map(function (t) { return days[t.id]; }).filter(function (d) { return d != null; });
@@ -257,6 +282,11 @@ window.WA = window.WA || {};
   // ("פלג גוף עליון ובטן ישרה"). כשהרשימה ארוכה: "משולב · 7 שרירים".
   var CAT_SHORT = { upper: 'פלג גוף עליון', lower: 'רגליים', core: 'ליבה' };
   function label(targets, long) {   // long: בלי קיצור ל"משולב"
+    var extra = targets.filter(function (id) { return T_BY_ID[id] && T_BY_ID[id].opt; });
+    if (extra.length && extra.length < targets.length) {   // "גוף מלא ואמות"
+      return label(targets.filter(function (id) { return extra.indexOf(id) < 0; }), long) + ' ו' + extra.map(function (id) { return T_BY_ID[id].name; }).join(' ו');
+    }
+    if (extra.length) return extra.map(function (id) { return T_BY_ID[id].name; }).join(' ו');
     var key = targets.slice().sort().join(',');
     var tpl = TEMPLATES.filter(function (t) { return t.targets.slice().sort().join(',') === key; })[0];
     if (tpl) return tpl.name;

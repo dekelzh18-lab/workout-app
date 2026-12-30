@@ -1,25 +1,33 @@
 // רכיב הסינון המשותף לספרייה ולמסך הבחירה: שורת צ'יפים (מועדפים, מיקום, שרירים),
-// וכפתור "ציוד וקושי" שפותח שתי שורות נוספות. בתוך קבוצה: או. בין קבוצות: וגם.
+// וכפתור "סינון נוסף" שפותח שורות לציוד, לקושי ולסוג. בתוך קבוצה: או. בין קבוצות: וגם.
 window.WA = window.WA || {};
 
 (function () {
   var ui = WA.ui;
   var MUSCLES = [
-    { id: 'chest', name: 'חזה', regions: ['chest_upper', 'chest_lower'] },
+    { id: 'chest', name: 'חזה', regions: ['chest_upper', 'chest_lower', 'serratus'] },
     { id: 'back', name: 'גב', regions: ['lats', 'traps', 'lower_back'] },
-    { id: 'shoulders', name: 'כתפיים', regions: ['delt_front', 'delt_side', 'delt_rear'] },
-    { id: 'arms', name: 'ידיים', regions: ['biceps', 'triceps'] },
-    { id: 'legs', name: 'רגליים', regions: ['glutes', 'quads', 'hamstrings', 'calves'] },
-    { id: 'core', name: 'ליבה', regions: ['abs', 'obliques', 'lower_back'] }
+    { id: 'shoulders', name: 'כתפיים', regions: ['delt_front', 'delt_side', 'delt_rear', 'rotator_cuff'] },
+    { id: 'arms', name: 'ידיים', regions: ['biceps', 'triceps', 'forearms'] },
+    { id: 'forearms', name: 'אמות', regions: ['forearms'] },
+    { id: 'legs', name: 'רגליים', regions: ['glutes', 'quads', 'hamstrings', 'calves', 'adductors', 'hip_flexors', 'shins'] },
+    { id: 'core', name: 'ליבה', regions: ['abs', 'obliques', 'lower_back'] },
+    { id: 'neck', name: 'צוואר', regions: ['neck'] }
   ];
   var EQUIP = [
     { id: 'q-body', name: 'משקל גוף' }, { id: 'q-band', name: 'גומיות' }, { id: 'q-bar', name: 'מוט מתח' },
-    { id: 'q-free', name: 'משקולות ומוט' }, { id: 'q-cable', name: 'כבלים' }, { id: 'q-machine', name: 'מכונות' }
+    { id: 'q-free', name: 'משקולות ומוט' }, { id: 'q-cable', name: 'כבלים' }, { id: 'q-machine', name: 'מכונות' },
+    { id: 'q-kb', name: 'קטלבל' }, { id: 'q-ball', name: 'כדורים' }, { id: 'q-susp', name: 'TRX וטבעות' },
+    { id: 'q-cardio', name: 'מכשירי אירובי' }, { id: 'q-other', name: 'ציוד אחר' }
   ];
   var DIFF = [1, 2, 3].map(function (n) { return { id: 'd-' + n, name: ui.dots(n), label: 'קושי ' + n + ' מתוך 3' }; });
 
+  var TYPE = [{ id: 't-strength', name: 'כוח' }].concat(Object.keys(WA.types).map(function (k) { return { id: 't-' + k, name: WA.types[k] }; }),
+    [{ id: 't-adv', name: 'מתקדמים' }]);
+
   // קבוצות הציוד של תרגיל. מתח בעזרת גומייה שייך לשתיים.
   function equipOf(ex) {
+    if (ex.eq) return ex.eq;
     var g = ex.gear || [], out = [];
     if (g.indexOf('band') >= 0) out.push('q-band');
     if (g.indexOf('bar') >= 0) out.push('q-bar');
@@ -50,6 +58,7 @@ window.WA = window.WA || {};
       '<div class="fmore" hidden>' +
         '<div><span class="muted sm">ציוד</span><div class="chiprow" role="group" aria-label="סינון לפי ציוד">' + chips(EQUIP) + '</div></div>' +
         '<div><span class="muted sm">קושי</span><div class="chiprow" role="group" aria-label="סינון לפי קושי">' + chips(DIFF) + '</div></div>' +
+        '<div><span class="muted sm">סוג</span><div class="chiprow" role="group" aria-label="סינון לפי סוג">' + chips(TYPE) + '</div></div>' +
       '</div>';
     var more = root.querySelector('[data-more]'), panel = root.querySelector('.fmore');
 
@@ -57,8 +66,8 @@ window.WA = window.WA || {};
     function key() { return Object.keys(on).filter(function (k) { return on[k]; }).sort().join(','); }
     function paint() {
       root.querySelectorAll('[data-chip]').forEach(function (b) { b.setAttribute('aria-pressed', !!on[b.dataset.chip]); });
-      var n = active(EQUIP).length + active(DIFF).length;
-      more.textContent = 'ציוד וקושי' + (n ? ' (' + n + ')' : '') + (open ? ' ▴' : ' ▾');
+      var n = active(EQUIP).length + active(DIFF).length + active(TYPE).length;
+      more.textContent = 'סינון נוסף' + (n ? ' (' + n + ')' : '') + (open ? ' ▴' : ' ▾');
       more.classList.toggle('has', n > 0);
       more.setAttribute('aria-expanded', open);
       panel.hidden = !open;
@@ -94,15 +103,17 @@ window.WA = window.WA || {};
         if (on.blocked && !WA.data.isBlocked(ex.id)) return false;
         if ((on.home || on.gym) && !ex.location.some(function (l) { return on[l]; })) return false;
         var regs = musclesOf(ex, ['primary', 'secondary']);
-        var ms = active(MUSCLES), eq = active(EQUIP), df = active(DIFF);
+        var ms = active(MUSCLES), eq = active(EQUIP), df = active(DIFF), ty = active(TYPE);
         if (ms.length && !ms.some(function (c) { return c.regions.some(function (r) { return regs.indexOf(r) >= 0; }); })) return false;
         if (eq.length) {
           var mine = equipOf(ex);
           if (!eq.some(function (c) { return mine.indexOf(c.id) >= 0; })) return false;
         }
         if (df.length && !on['d-' + ex.difficulty]) return false;
+        if (ty.length && !on['t-' + (ex.type || 'strength')] && !(on['t-adv'] && ex.adv)) return false;
         if (q) {
-          var hay = [ex.name, ex.equipment].concat(regs.map(function (r) { return WA.regions[r] + ' ' + WA.groupOf(r).name; })).join(' ');
+          q = q.toLowerCase();
+          var hay = [ex.name, ex.equipment, ex.yt, ex.type ? WA.types[ex.type] : '', ex.adv ? 'מתקדם' : ''].concat(regs.map(function (r) { return WA.regions[r] + ' ' + WA.groupOf(r).name; })).join(' ').toLowerCase();
           if (hay.indexOf(q) < 0) return false;
         }
         return true;

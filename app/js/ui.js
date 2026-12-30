@@ -24,11 +24,11 @@ window.WA = window.WA || {};
       }).join('');
     },
     dots: function (n, max) { return '●'.repeat(n) + '○'.repeat((max || 3) - n); },
-    LOC: { home: 'בית', gym: 'מכון' },
+    LOC: { home: 'בית', gym: 'מכון', out: 'בחוץ' },
     // "בית ומכון · משקל גוף · קושי ●●○"
     exMeta: function (ex) {
       var loc = ex.location.length === 2 ? 'בית ומכון' : ui.LOC[ex.location[0]];
-      return loc + ' · ' + ex.equipment + ' · קושי ' + ui.dots(ex.difficulty);
+      return (ex.type ? WA.types[ex.type] + ' · ' : '') + loc + ' · ' + ex.equipment + ' · קושי ' + ui.dots(ex.difficulty) + (ex.adv ? ' · מתקדם' : '');
     },
     toast: function (text) {
       var t = $('toast');
@@ -38,9 +38,65 @@ window.WA = window.WA || {};
       ui._tt = setTimeout(function () { t.hidden = true; }, 2600);
     },
     reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
+    // תמונה ממוזערת לשורה: הדמות שלנו, או תמונה מוכנה לתרגילים מהמאגר החיצוני (ex.media).
+    thumb: function (ex) {
+      return '<span class="thumb' + (ex.media ? ' photo' : '') + '">' + (ex.media
+        ? '<img src="media/t/' + ex.id + '.webp" alt="" loading="lazy" decoding="async">'
+        : '<svg data-thumb="' + ex.id + '" aria-hidden="true"></svg>') + '</span>';
+    },
+    // הדמות הגדולה (דף תרגיל ואימון פעיל). ל-ex.media מוצגת תמונה מונפשת במקום ה-SVG.
+    // אם היא לא נטענת (אין רשת ועוד לא צפו בה), מוצגת הדמות העומדת עם השרירים.
+    figure: function (svg, ex, opts) {
+      var stage = svg.parentNode, old = stage.querySelector('img');
+      if (old) old.remove();
+      stage.classList.toggle('photo', !!ex.media);
+      svg.style.display = ex.media ? 'none' : '';
+      if (!ex.media) return WA.figure(svg, ex, opts);
+      var img = document.createElement('img'), stopped = false, back = null, nop = function () {};
+      img.alt = 'אנימציה: ' + ex.name;
+      img.onerror = function () {
+        if (stopped) return;
+        img.remove();
+        stage.classList.remove('photo');
+        svg.style.display = '';
+        back = WA.figure(svg, ex, { autoplay: false });
+      };
+      img.src = ui.reduced ? 'media/t/' + ex.id + '.webp' : 'media/' + ex.id + '.webp';
+      stage.appendChild(img);
+      if (opts.onBox) opts.onBox(4 / 3);
+      return { media: true, playing: true, play: nop, pause: nop, toggle: nop, speed: nop, view: nop,
+        stop: function () { stopped = true; img.remove(); if (back) back.stop(); } };
+    },
+    // רשימה ארוכה: מציירת מנות של 40 שורות, והמנה הבאה נוספת כשמתקרבים לסוף.
+    // min: כמה שורות לצייר מיד (כדי לא לאבד את מקום הגלילה בציור חוזר). מחזיר { stop, shown }.
+    list: function (root, items, row, min) {
+      var out = { shown: 0 }, stops = [], io = null, end = document.createElement('li');
+      end.className = 'list-end';
+      function more(n) {
+        var tmp = document.createElement('ul');
+        tmp.innerHTML = items.slice(out.shown, out.shown + n).map(row).join('');
+        var svgs = [].slice.call(tmp.querySelectorAll('[data-thumb]'));
+        while (tmp.firstChild) root.insertBefore(tmp.firstChild, end);
+        out.shown = Math.min(items.length, out.shown + n);
+        stops.push(ui.thumbs(root, svgs));
+        if (io) { io.unobserve(end); if (out.shown < items.length) io.observe(end); }
+      }
+      root.innerHTML = '';
+      root.appendChild(end);
+      io = 'IntersectionObserver' in window ? new IntersectionObserver(function (en) {
+        if (en.some(function (e) { return e.isIntersecting; })) more(40);
+      }, { rootMargin: '800px' }) : null;
+      more(io ? Math.max(40, min || 0) : items.length);
+      out.stop = function () { if (io) io.disconnect(); stops.forEach(function (s) { s(); }); };
+      return out;
+    },
+    // כמה עושים בסט: חזרות, או זמן ומרחק לתרגילים שלא סופרים בהם חזרות (ex.unit).
+    amount: function (plan, ex) {
+      return { hold: '\u206620–40\u2069 שנ׳', dist: '\u206620–40\u2069 מ׳', time: '\u20661–3\u2069 דק׳' }[ex.unit] || plan.reps + ' חזרות';
+    },
     // אנימציות ממוזערות בתוך root: נבנות ורצות רק כשהן על המסך (IntersectionObserver).
     // מחזיר פונקציה שעוצרת את כולן.
-    thumbs: function (root) {
+    thumbs: function (root, svgs) {
       var figs = [], io = null;
       function make(svg) {
         var ex = WA.byId(svg.dataset.thumb);
@@ -58,7 +114,7 @@ window.WA = window.WA || {};
           if (en.isIntersecting) f.play(); else f.pause();
         });
       }) : null;
-      root.querySelectorAll('[data-thumb]').forEach(function (svg) {
+      (svgs || root.querySelectorAll('[data-thumb]')).forEach(function (svg) {
         if (io) io.observe(svg); else { var f = make(svg); if (!ui.reduced) f.play(); }
       });
       return function () {
@@ -77,7 +133,7 @@ window.WA = window.WA || {};
       var line;
       if (third === 'muscles') {
         line = WA.builder.label(WA.builder.TARGETS.filter(function (t) {
-          return done.some(function (e) { return WA.builder.weights(WA.byId(e.id))[t.id] >= 1; });
+          return done.some(function (e) { return WA.trains(WA.byId(e.id)) && WA.builder.weights(WA.byId(e.id))[t.id] >= 1; });
         }).map(function (t) { return t.id; }), true);
       } else {
         var names = done.map(function (e) { return WA.byId(e.id).name; });

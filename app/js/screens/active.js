@@ -143,8 +143,8 @@
     if (figId === ex.id) return;
     if (fig) fig.stop();
     figId = ex.id;
-    fig = WA.figure($('a-svg'), ex, { autoplay: !ui.reduced && !!ex.poses });
-    $('a-soon').hidden = !!ex.poses;
+    fig = ui.figure($('a-svg'), ex, { autoplay: !ui.reduced && !!ex.poses });
+    $('a-soon').hidden = !!(ex.poses || ex.media);
   }
 
   function nextName(from) {
@@ -169,7 +169,7 @@
       $('a-exn').textContent = 'תרגיל ' + (idx.indexOf(st.i) + 1) + ' מתוך ' + idx.length;
     } else {
       $('a-round').textContent = 'תרגיל ' + (st.i + 1) + ' מתוך ' + plan.items.length;
-      $('a-exn').textContent = plan.sets + ' סטים × ' + plan.reps + ' · מנוחה ' + ui.secs(plan.setRest);
+      $('a-exn').textContent = plan.sets + ' סטים × ' + (ex.unit ? ui.amount(plan, ex) : plan.reps) + ' · מנוחה ' + ui.secs(plan.setRest);
     }
 
     setFigure(ex);
@@ -187,7 +187,7 @@
     $('a-name').textContent = (upcoming ? 'הבא: ' : '') + ex.name;
     $('a-clock').hidden = !st.dur;
     $('a-reps').hidden = st.t !== 'set';
-    $('a-reps').textContent = plan.reps + ' חזרות';
+    $('a-reps').textContent = ui.amount(plan, ex);
     if (st.dur && !s.paused) s.left = (s.endAt - now()) * FAST / 1000;
     if (st.dur) $('a-clock').textContent = ui.clock(s.left);
     $('a-cue').textContent = ex.cues.join(' · ');

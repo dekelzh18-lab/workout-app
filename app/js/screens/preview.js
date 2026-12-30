@@ -4,16 +4,16 @@
   var ui = WA.ui, $ = ui.$, B = WA.builder;
   var stopThumbs = function () {}, stopPick = function () {};
 
-  function dose(plan) {
-    return plan.mode === 'timer' ? ui.secs(plan.work) + ' × ' + plan.rounds : plan.sets + ' × ' + plan.reps;
+  function dose(plan, ex) {
+    return plan.mode === 'timer' ? ui.secs(plan.work) + ' × ' + plan.rounds : plan.sets + ' × ' + (ex.unit ? ui.amount(plan, ex) : plan.reps);
   }
 
   function row(it, i, plan) {
     var ex = WA.byId(it.id), fav = WA.data.isFav(ex.id);
     return '<li><a class="lib-a" href="#ex-' + ex.id + '">' +
-      '<span class="thumb"><svg data-thumb="' + ex.id + '" aria-hidden="true"></svg></span>' +
+      ui.thumb(ex) +
       '<span class="lib-t"><b>' + ui.esc(ex.name) + '</b><span class="tags">' + ui.exTags(ex, true) + '</span>' +
-      '<span class="meta">' + dose(plan) + ' · ' + ui.esc(ex.equipment) + '</span></span></a>' +
+      '<span class="meta">' + dose(plan, ex) + ' · ' + ui.esc(ex.equipment) + '</span></span></a>' +
       '<span class="pv-act">' +
         '<button type="button" class="sbtn" data-swap="' + i + '">החלף</button>' +
         '<span class="row-gap">' +
@@ -35,7 +35,8 @@
     $('pv-rule').textContent = plan.mode === 'timer'
       ? ui.secs(plan.work) + ' עבודה · ' + ui.secs(plan.rest) + ' מנוחה · דקה בין סבבים'
       : plan.reps + ' חזרות · ' + ui.secs(plan.setRest) + ' מנוחה בין סטים';
-    $('pv-cover').innerHTML = ui.targetTags(plan.items.map(function (it) { return it.id; }));
+    $('pv-cover').innerHTML = ui.targetTags(plan.items.map(function (it) { return it.id; })
+      .filter(function (id) { return WA.trains(WA.byId(id)); }));   // מתיחה לא נחשבת לכיסוי של השריר
 
     var html = '';
     if (!n) html = '<p class="empty">לא נמצאו תרגילים שמתאימים לבחירה הזו. נסה לבחור עוד שרירים או לסמן ציוד.</p>';
@@ -103,7 +104,7 @@
 
   function pickRow(ex) {
     return '<li><span class="lib-a">' +
-      '<span class="thumb"><svg data-thumb="' + ex.id + '" aria-hidden="true"></svg></span>' +
+      ui.thumb(ex) +
       '<span class="lib-t"><b>' + ui.esc(ex.name) + '</b><span class="tags">' + ui.exTags(ex) + '</span>' +
       '<span class="meta">' + ui.esc(ui.exMeta(ex)) + '</span></span></span>' +
       '<button type="button" class="btn sm-btn" data-pick="' + ex.id + '">בחר</button></li>';
@@ -130,7 +131,7 @@
       $('pk-top-h').textContent = 'מתאימים לאימון הזה';
       top = WA.exercises.filter(function (ex) {
         var gearOk = plan.loc !== 'home' || !ex.gear || ex.gear.every(function (g) { return plan.gear[g]; });
-        return gearOk && ex.location.indexOf(plan.loc) >= 0 && inPlan.indexOf(ex.id) < 0 && !WA.data.isBlocked(ex.id);
+        return !WA.isManual(ex) && gearOk && ex.location.indexOf(plan.loc) >= 0 && inPlan.indexOf(ex.id) < 0 && !WA.data.isBlocked(ex.id);
       }).map(function (ex) {
         var w = B.weights(ex), s = 0;
         plan.targets.forEach(function (t) { s += w[t] || 0; });
@@ -147,10 +148,12 @@
     $('pk-top-sec').hidden = results || !top.length;
     $('pk-top').innerHTML = top.map(pickRow).join('');
     $('pk-rest-h').textContent = results ? 'תוצאות (' + rest.length + ')' : 'עוד תרגילים לפי הסינון';
-    $('pk-rest').innerHTML = rest.length ? rest.map(pickRow).join('') : '<li class="empty">לא נמצאו תרגילים. נסה לשנות את החיפוש או את הסינון.</li>';
+    var restList = rest.length ? ui.list($('pk-rest'), rest, pickRow) : null;
+    if (!restList) $('pk-rest').innerHTML = '<li class="empty">לא נמצאו תרגילים. נסה לשנות את החיפוש או את הסינון.</li>';
     $('pk-note').textContent = plan.loc === 'home' && !(plan.gear.band && plan.gear.bar)
       ? 'מוצגים גם תרגילים עם ציוד שלא סימנת, אם תרצה לבחור אותם בכל זאת.' : '';
-    stopPick = ui.thumbs($('v-pick'));
+    var stopTop = ui.thumbs($('pk-top'));
+    stopPick = function () { stopTop(); if (restList) restList.stop(); };
   }
 
   function back() {

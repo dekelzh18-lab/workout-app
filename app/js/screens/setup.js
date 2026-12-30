@@ -120,7 +120,7 @@
     stopMap();
     if (!$('su-map-d').open) return;
     var d = WA.workouts.regionDays(history), scores = {};
-    Object.keys(WA.regions).forEach(function (r) {
+    Object.keys(WA.regions).filter(B.targetOfRegion).forEach(function (r) {
       var v = d[r];
       scores[r] = v == null || v >= 10 ? 3 : v >= 6 ? 2 : v >= 3 ? 1 : 0;
     });

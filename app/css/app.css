@@ -110,6 +110,11 @@ svg{flex:none}
 .stage{position:relative}
 .soon{position:absolute;inset-block-end:8px;inset-inline-start:50%;transform:translateX(50%);background:rgb(0 0 0 / .35);color:#fff;font-size:13px;padding:4px 12px;border-radius:12px;white-space:nowrap}
 .thumb .still{opacity:.85}
+.thumb.photo,.stage.photo,.a-stage.photo{background:#fff}
+.thumb.photo{box-shadow:inset 0 0 0 1px var(--line)}
+.thumb img,.stage img,.a-stage img{width:100%;height:100%;object-fit:contain;display:block}
+.stage.photo{border-radius:14px;overflow:hidden}
+.lib .list-end{padding:0;border:0;min-height:1px}
 .ex-ctl{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:0 8px}
 .vbtn{min-height:40px;min-width:44px;padding:0 14px;border-radius:20px;border:1.5px solid rgb(255 255 255 / .5);background:transparent;color:#fff;font-size:14px;cursor:pointer}
 .vbtn[aria-pressed=true]{background:#fff;color:var(--blue);border-color:#fff;font-weight:700}

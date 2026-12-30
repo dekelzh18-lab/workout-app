@@ -52,6 +52,12 @@
     return ex ? '<a class="var" href="#ex-' + ex.id + '">' + inner + '</a>' : '<div class="var">' + inner + '</div>';
   }
 
+  // לתרגיל מהמאגר החיצוני אין גרסה קלה וקשה בטקסט, אלא קישור לתרגיל הבסיס ולגרסאות אחרות שלו.
+  function family(ex) {
+    var root = ex.base || ex.id;
+    return WA.exercises.filter(function (x) { return x.id !== ex.id && (x.id === root || x.base === root); }).slice(0, 6);
+  }
+
   function show(id) {
     hide();
     cur = WA.byId(id);
@@ -64,23 +70,27 @@
     $('e-instr').textContent = cur.instructions;
     $('e-cues').innerHTML = cur.cues.map(function (c) { return '<li>' + ui.esc(c) + '</li>'; }).join('');
     $('e-mistake').textContent = cur.mistake;
-    $('e-variants').innerHTML = variant('קל יותר', cur.easier) + variant('קשה יותר', cur.harder);
+    var vars = cur.easier ? variant('קל יותר', cur.easier) + variant('קשה יותר', cur.harder)
+      : family(cur).map(function (x) { return variant(x.id === cur.base ? 'תרגיל הבסיס' : 'גרסה נוספת', x.name); }).join('');
+    $('e-variants').innerHTML = vars;
+    $('e-var-sec').hidden = !vars;
+    $('e-credit').hidden = !cur.media;
     $('e-yt').href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(cur.yt);
 
-    var anim = WA.animOf(cur), views = anim.rig.views;
+    var anim = cur.media ? { rig: { views: [] } } : WA.animOf(cur), views = anim.rig.views;
     $('e-soon').hidden = !anim.still;
-    $('e-motion').hidden = !!anim.still;
+    $('e-motion').hidden = !!(anim.still || cur.media);
     $('e-views').innerHTML = views.length > 1 ? views.map(function (v, i) {
       return '<button type="button" class="vbtn" data-view="' + v + '" aria-pressed="' + (i === 0) + '">' + VIEW[v] + '</button>';
     }).join('') : '';
     $('e-slow').setAttribute('aria-pressed', 'false');
-    big = WA.figure($('e-svg'), cur, {
+    big = ui.figure($('e-svg'), cur, {
       autoplay: !ui.reduced && !anim.still,
       onBox: function (ar) { $('e-stage').style.setProperty('--ar', Math.min(1.6, Math.max(0.9, ar))); }
     });
     $('e-svg').setAttribute('aria-label', (anim.still ? 'דמות עם השרירים של: ' : 'אנימציה: ') + cur.name + '. השרירים שעובדים צבועים לפי רמה.');
     setPlayBtn();
-    hiddenNote(views[0]);
+    if (views.length) hiddenNote(views[0]); else $('e-hidden').hidden = true;
     syncButtons();
   }
   function hide() { if (big) { big.stop(); big = null; } }

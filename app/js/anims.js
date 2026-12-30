@@ -899,6 +899,8 @@ window.WA = window.WA || {};
   });
 })();
 
-WA.byId = function (id) {
-  return WA.exercises.find(function (e) { return e.id === id; });
-};
+(function () {
+  var idx = {};
+  WA.exercises.forEach(function (e) { idx[e.id] = e; });
+  WA.byId = function (id) { return idx[id]; };
+})();

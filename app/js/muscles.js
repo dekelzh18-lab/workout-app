@@ -1,18 +1,21 @@
-// 16 אזורי שרירים ו-10 קבוצות, לפי הטבלה ב-SPEC.md ("אזורי שרירים באפליקציה").
+// 23 אזורי שרירים ב-13 קבוצות (16 המקוריים, ועוד 7 שנוספו עם Open Exercises Dataset), לפי הטבלה ב-SPEC.md ("אזורי שרירים באפליקציה").
 // תיוג השרירים הוא הערכה (לא מדידות EMG), כמו שכתוב ב-spec.
 window.WA = window.WA || {};
 
 WA.groups = [
-  { id: 'chest', name: 'חזה', regions: ['chest_upper', 'chest_lower'] },
-  { id: 'shoulders', name: 'כתפיים', regions: ['delt_front', 'delt_side', 'delt_rear'] },
+  { id: 'chest', name: 'חזה', regions: ['chest_upper', 'chest_lower', 'serratus'] },
+  { id: 'shoulders', name: 'כתפיים', regions: ['delt_front', 'delt_side', 'delt_rear', 'rotator_cuff'] },
   { id: 'back', name: 'גב', regions: ['lats', 'traps', 'lower_back'] },
   { id: 'biceps', name: 'יד קדמית', regions: ['biceps'] },
   { id: 'triceps', name: 'יד אחורית', regions: ['triceps'] },
+  { id: 'forearms', name: 'אמות', regions: ['forearms'] },
+  { id: 'neck', name: 'צוואר', regions: ['neck'] },
   { id: 'core', name: 'בטן וליבה', regions: ['abs', 'obliques'] },
   { id: 'glutes', name: 'ישבן', regions: ['glutes'] },
   { id: 'quads', name: 'ארבע ראשי', regions: ['quads'] },
   { id: 'hamstrings', name: 'המסטרינג', regions: ['hamstrings'] },
-  { id: 'calves', name: 'שוקיים', regions: ['calves'] }
+  { id: 'calves', name: 'שוקיים', regions: ['calves'] },
+  { id: 'hips', name: 'ירך ושוק', regions: ['adductors', 'hip_flexors', 'shins'] }
 ];
 
 WA.regions = {
@@ -31,7 +34,14 @@ WA.regions = {
   glutes: 'ישבן',
   quads: 'ארבע ראשי',
   hamstrings: 'המסטרינג',
-  calves: 'שוקיים'
+  calves: 'שוקיים',
+  forearms: 'אמות',
+  neck: 'צוואר',
+  adductors: 'מקרבי ירך',
+  hip_flexors: 'כופפי ירך',
+  shins: 'שוק קדמית',
+  rotator_cuff: 'מסובבי כתף',
+  serratus: 'שריר המשור'
 };
 
 WA.groupOf = function (region) {
@@ -47,6 +57,13 @@ WA.levels = [
   { id: 'stabilizer', name: 'מייצב', score: 0.2,
     text: 'מחזיק את הגוף יציב ולא מזיז את המשקל. עובד בעצימות נמוכה, ולכן לא נחשב לאימון של השריר.' }
 ];
+
+// סוגי תרגילים. תרגיל כוח לא מסומן (ex.type חסר).
+WA.types = { stretch: 'מתיחה', mobility: 'תנועתיות', cardio: 'אירובי', plyo: 'קפיצות' };
+// מתיחות ותנועתיות לא נחשבות לאימון של השריר (היסטוריה, מפות והצעת שרירים).
+WA.trains = function (ex) { return ex.type !== 'stretch' && ex.type !== 'mobility'; };
+// תרגיל לבחירה ידנית בלבד: האפליקציה לא מציעה אותו לבד.
+WA.isManual = function (ex) { return !!(ex.type || ex.adv); };
 
 // תרגיל מורכב: מפעיל 2 קבוצות שרירים או יותר ברמת ראשי או משני (כלל מה-spec).
 WA.isCompound = function (ex) {

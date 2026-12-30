@@ -31,7 +31,7 @@
     $('wd-list').innerHTML = exs.map(function (e) {
       var ex = WA.byId(e.id);
       return '<li class="' + (e.skipped ? 'blocked' : '') + '"><a class="lib-a" href="#ex-' + ex.id + '">' +
-        '<span class="thumb"><svg data-thumb="' + ex.id + '" aria-hidden="true"></svg></span>' +
+        ui.thumb(ex) +
         '<span class="lib-t"><b>' + ui.esc(ex.name) + '</b><span class="meta">' + ui.esc(did(w, e)) + '</span>' +
         '<span class="meta">' + ex.muscles.primary.map(function (r) { return WA.regions[r]; }).join(', ') + '</span></span></a></li>';
     }).join('');

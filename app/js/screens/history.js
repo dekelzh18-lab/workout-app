@@ -26,7 +26,7 @@
     Object.keys(counts).forEach(function (r) { scores[r] = Math.min(3, counts[r]); });
     $('hi-range').textContent = '\u2066' + dm(new Date(from)) + '–' + dm(now) + '\u2069';
     stopMap = WA.bodymap($('hi-map'), scores, 'freq');
-    var regions = Object.keys(WA.regions);
+    var regions = Object.keys(WA.regions).filter(WA.builder.targetOfRegion);
     var min = Math.min.apply(null, regions.map(function (r) { return counts[r] || 0; }));
     var least = regions.filter(function (r) { return (counts[r] || 0) === min; }).map(function (r) { return WA.regions[r]; });
     $('hi-least').innerHTML = 'הכי פחות: <b>' + ui.esc(least.slice(0, 4).join(', ') + (least.length > 4 ? ' ועוד ' + (least.length - 4) : '')) + '</b> (' +

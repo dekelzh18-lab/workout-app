@@ -66,10 +66,13 @@ window.WA = window.WA || {};
     return w.exercises.filter(function (e) { return e.done && WA.byId(e.id); });
   }
 
+  // כמו doneEx, בלי מתיחות ותנועתיות: מה שנחשב לאימון של השריר.
+  function trained(w) { return doneEx(w).filter(function (e) { return WA.trains(WA.byId(e.id)); }); }
+
   // ציון לכל אזור באימון אחד: הרמה הגבוהה ביותר שלו בתרגילים שבוצעו (3 ראשי, 2 משני, 1 מייצב).
   function regionScores(w) {
     var out = {};
-    doneEx(w).forEach(function (e) {
+    trained(w).forEach(function (e) {
       var m = WA.byId(e.id).muscles;
       [['primary', 3], ['secondary', 2], ['stabilizer', 1]].forEach(function (l) {
         m[l[0]].forEach(function (r) { out[r] = Math.max(out[r] || 0, l[1]); });
@@ -84,7 +87,7 @@ window.WA = window.WA || {};
     list.forEach(function (w) {
       if (w.start < from) return;
       var hit = {};
-      doneEx(w).forEach(function (e) {
+      trained(w).forEach(function (e) {
         var m = WA.byId(e.id).muscles;
         m.primary.concat(m.secondary).forEach(function (r) { hit[r] = 1; });
       });
@@ -99,7 +102,7 @@ window.WA = window.WA || {};
     list.forEach(function (w) {
       var d = new Date(w.start); d.setHours(0, 0, 0, 0);
       var days = Math.round((today - d) / 864e5);
-      doneEx(w).forEach(function (e) {
+      trained(w).forEach(function (e) {
         var m = WA.byId(e.id).muscles;
         m.primary.concat(m.secondary).forEach(function (r) { if (out[r] == null || days < out[r]) out[r] = days; });
       });
@@ -133,7 +136,7 @@ window.WA = window.WA || {};
       var d = new Date(w.start); d.setHours(0, 0, 0, 0);
       var days = Math.round((today - d) / 864e5);
       w.exercises.forEach(function (e) {
-        if (e.skipped || !WA.byId(e.id)) return;
+        if (e.skipped || !WA.byId(e.id) || !WA.trains(WA.byId(e.id))) return;
         var wt = B.weights(WA.byId(e.id));
         Object.keys(wt).forEach(function (t) {
           if (wt[t] >= 0.5 && (out[t] == null || days < out[t])) out[t] = days;
@@ -151,7 +154,7 @@ window.WA = window.WA || {};
 
   WA.workouts = {
     recent: recent, save: save, remove: remove, find: find, daysSince: daysSince, thisWeek: thisWeek,
-    doneEx: doneEx, regionScores: regionScores, regionCounts: regionCounts, regionDays: regionDays, stats: stats, monthCompare: monthCompare,
+    doneEx: doneEx, trained: trained, regionScores: regionScores, regionCounts: regionCounts, regionDays: regionDays, stats: stats, monthCompare: monthCompare,
     onChange: function (cb) { listeners.push(cb); },
     // משקל אחרון לכל תרגיל במכון (ק"ג).
     weights: function () {

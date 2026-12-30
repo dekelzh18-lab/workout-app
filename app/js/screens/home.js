@@ -65,7 +65,7 @@
     ui.$('h-count-txt').textContent = (list.length === 1 ? 'אימון' : 'אימונים') + ' · ' + min + ' דקות';
     var worked = WA.builder.TARGETS.filter(function (t) {
       return list.some(function (w) {
-        return WA.workouts.doneEx(w).some(function (e) { return WA.builder.weights(WA.byId(e.id))[t.id] >= 1; });
+        return WA.workouts.trained(w).some(function (e) { return WA.builder.weights(WA.byId(e.id))[t.id] >= 1; });
       });
     }).map(function (t) { return t.name; });
     ui.$('h-muscles').textContent = worked.length ? 'עבדו השבוע: ' + worked.join(', ') : 'עוד לא התאמנת השבוע.';
