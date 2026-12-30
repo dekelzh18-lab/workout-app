@@ -20,7 +20,7 @@ WA.exercises = (WA.exercises || []).concat([
     harder: 'מתח בירידה איטית',
     muscles: {
       primary: ['traps'],
-      secondary: ['lats'],
+      secondary: ['lats', 'forearms'],
       stabilizer: ['abs', 'delt_rear']
     }
   },
@@ -43,7 +43,7 @@ WA.exercises = (WA.exercises || []).concat([
     harder: 'מתח',
     muscles: {
       primary: ['lats'],
-      secondary: ['biceps'],
+      secondary: ['biceps', 'forearms'],
       stabilizer: ['abs', 'traps', 'delt_rear']
     }
   },
@@ -66,7 +66,7 @@ WA.exercises = (WA.exercises || []).concat([
     harder: 'מתח',
     muscles: {
       primary: ['lats'],
-      secondary: ['biceps'],
+      secondary: ['biceps', 'forearms'],
       stabilizer: ['abs', 'traps', 'delt_rear']
     }
   },
@@ -89,7 +89,7 @@ WA.exercises = (WA.exercises || []).concat([
     harder: 'מתח עם משקל נוסף',
     muscles: {
       primary: ['lats'],
-      secondary: ['biceps', 'traps'],
+      secondary: ['biceps', 'traps', 'forearms'],
       stabilizer: ['abs', 'delt_rear']
     }
   },
@@ -112,7 +112,7 @@ WA.exercises = (WA.exercises || []).concat([
     harder: 'מתח',
     muscles: {
       primary: ['biceps', 'lats'],
-      secondary: [],
+      secondary: ['forearms'],
       stabilizer: ['abs', 'traps', 'delt_rear']
     }
   },

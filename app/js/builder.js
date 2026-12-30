@@ -114,7 +114,7 @@ window.WA = window.WA || {};
         if (main <= 0) return;   // חייב להפעיל לפחות שריר יעד אחד ברמה ראשי או משני
         // תקרה: תרגיל שמשלב הרבה שרירים לא מנצח תמיד תרגיל בסיסי ומוכר
         var s = Math.min(gain, GAIN_CAP), pt = primaryTargets(ex);
-        if (!pt.some(function (t) { return targets.indexOf(t) >= 0; })) s -= 0.8;   // שריר היעד רק משני בו
+        if (!pt.some(function (t) { return targets.indexOf(t) >= 0; })) s -= 1.5;   // שריר היעד רק משני בו
         if (o.fav && o.fav.indexOf(ex.id) >= 0) s += 0.6;
         else if (o.last && o.last.indexOf(ex.id) >= 0) s -= 0.8;   // רוטציה: לא אותו תרגיל כמו באימון הקודם
         s -= 0.3 * Math.abs(ex.difficulty - prefDifficulty(levelOf(o, catOf(ex))));

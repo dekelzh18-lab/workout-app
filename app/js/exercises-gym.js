@@ -41,7 +41,7 @@ WA.exercises = (WA.exercises || []).concat([
     harder: 'מתח',
     muscles: {
       primary: ['lats'],
-      secondary: ['biceps'],
+      secondary: ['biceps', 'forearms'],
       stabilizer: ['traps', 'delt_rear', 'abs']
     }
   },
@@ -64,7 +64,7 @@ WA.exercises = (WA.exercises || []).concat([
     harder: 'מתח בירידה איטית',
     muscles: {
       primary: ['lats'],
-      secondary: ['biceps'],
+      secondary: ['biceps', 'forearms'],
       stabilizer: ['traps', 'abs']
     }
   },
@@ -130,7 +130,7 @@ WA.exercises = (WA.exercises || []).concat([
     harder: 'חתירה בהטיה עם מוט',
     muscles: {
       primary: ['lats'],
-      secondary: ['traps', 'biceps'],
+      secondary: ['traps', 'biceps', 'forearms'],
       stabilizer: ['delt_rear', 'obliques', 'lower_back']
     }
   },
@@ -196,7 +196,7 @@ WA.exercises = (WA.exercises || []).concat([
     harder: 'דדליפט עם מוט כבד יותר',
     muscles: {
       primary: ['glutes', 'hamstrings', 'lower_back'],
-      secondary: ['quads', 'traps'],
+      secondary: ['quads', 'traps', 'forearms'],
       stabilizer: ['lats', 'abs', 'obliques']
     }
   },
@@ -504,7 +504,7 @@ WA.exercises = (WA.exercises || []).concat([
     harder: 'דדליפט עם מוט',
     muscles: {
       primary: ['traps'],
-      secondary: [],
+      secondary: ['forearms'],
       stabilizer: ['abs', 'lower_back']
     }
   },
@@ -526,7 +526,7 @@ WA.exercises = (WA.exercises || []).concat([
     harder: 'כפיפת מרפקים עם מוט',
     muscles: {
       primary: ['biceps'],
-      secondary: [],
+      secondary: ['forearms'],
       stabilizer: ['delt_front']
     }
   },
@@ -547,7 +547,7 @@ WA.exercises = (WA.exercises || []).concat([
     easier: 'פטישים בגומייה',
     harder: 'כפיפת מרפקים עם מוט',
     muscles: {
-      primary: ['biceps'],
+      primary: ['biceps', 'forearms'],
       secondary: [],
       stabilizer: ['delt_front']
     }
@@ -570,7 +570,7 @@ WA.exercises = (WA.exercises || []).concat([
     harder: 'כפיפת מרפקים בספסל כומר',
     muscles: {
       primary: ['biceps'],
-      secondary: [],
+      secondary: ['forearms'],
       stabilizer: ['delt_front', 'abs']
     }
   },
@@ -592,7 +592,7 @@ WA.exercises = (WA.exercises || []).concat([
     harder: 'כפיפת מרפקים עם מוט',
     muscles: {
       primary: ['biceps'],
-      secondary: [],
+      secondary: ['forearms'],
       stabilizer: []
     }
   },
@@ -878,7 +878,7 @@ WA.exercises = (WA.exercises || []).concat([
     harder: 'דדליפט עם מוט',
     muscles: {
       primary: ['hamstrings', 'glutes'],
-      secondary: ['lower_back'],
+      secondary: ['lower_back', 'forearms'],
       stabilizer: ['traps', 'lats', 'abs']
     }
   },
